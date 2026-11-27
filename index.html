@@ -6,6 +6,8 @@
   <title>Kwik Moni Limited — Fleet Monitoring System</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+ <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg-app: #f3dfe0;
@@ -1087,6 +1089,15 @@
       <section id="driverPortal" class="driver-card" aria-labelledby="driverPortalTitle">
         <h2 id="driverPortalTitle">Driver Trip & Vehicle Details</h2>
         <p>Enter the trip details after the journey and complete the daily vehicle safety check. Fleet managers can review submitted records in the Trip Dispatch Log.</p>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:18px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+    <div>
+      <strong style="font-size:14px; color:#0f172a;">Live Vehicle GPS Tracking</strong>
+      <div id="driverGpsStatus" style="font-size:12px; color:#64748b; margin-top:2px;">Select your vehicle below, then tap Start GPS.</div>
+    </div>
+    <button type="button" id="toggleGpsBtn" class="btn btn-primary" style="width:auto; margin:0; padding:8px 14px;" onclick="toggleDriverGps()">Start GPS</button>
+  </div>
+</div>
         <form id="driverTripForm">
           <div class="form-group">
             <label for="driverPlate">Available vehicle *</label>
@@ -2721,5 +2732,101 @@
       refreshAll();
     })();
   </script>
+<script>
+  let gpsWatchId = null;
+  let fleetMap = null;
+  let fleetMarkers = {};
+
+  function toggleDriverGps() {
+    const btn = document.getElementById('toggleGpsBtn');
+    const statusEl = document.getElementById('driverGpsStatus');
+    const plate = document.getElementById('driverPlate')?.value;
+
+    if (gpsWatchId !== null) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+      btn.textContent = 'Start GPS';
+      btn.style.background = '';
+      statusEl.textContent = 'GPS tracking stopped.';
+      return;
+    }
+
+    if (!plate) {
+      statusEl.textContent = 'Please select an Available vehicle first.';
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      statusEl.textContent = 'GPS is not supported on this browser.';
+      return;
+    }
+
+    btn.textContent = 'Stop GPS';
+    btn.style.background = '#dc2626';
+    statusEl.textContent = 'Acquiring satellite signal...';
+
+    gpsWatchId = navigator.geolocation.watchPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
+        const driverName = (typeof currentDriverName !== 'undefined' && currentDriverName) ? currentDriverName : 'Driver';
+
+        statusEl.textContent = `Live: ${plate} (${lat.toFixed(5)}, ${lng.toFixed(5)}) • ${speedKmh} km/h`;
+
+        if (typeof db !== 'undefined') {
+          await db.from('vehicle_locations').upsert({
+            vehicle_plate: plate,
+            driver_name: driverName,
+            latitude: lat,
+            longitude: lng,
+            speed: speedKmh,
+            updated_at: new Date().toISOString()
+          });
+        }
+      },
+      (err) => {
+        statusEl.textContent = 'GPS error: ' + err.message + ' (Enable Location permission)';
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+    );
+  }
+
+  async function refreshLiveFleetMap() {
+    const container = document.getElementById('gpsMapPlaceholder');
+    if (!container || typeof db === 'undefined' || typeof L === 'undefined') return;
+
+    if (!fleetMap) {
+      container.innerHTML = '';
+      container.style.height = '420px';
+      container.style.display = 'block';
+      container.style.padding = '0';
+      fleetMap = L.map('gpsMapPlaceholder').setView([-9.4438, 147.1803], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(fleetMap);
+    }
+
+    setTimeout(() => fleetMap.invalidateSize(), 200);
+
+    const { data } = await db.from('vehicle_locations').select('*');
+    if (!data) return;
+
+    data.forEach((v) => {
+      const timeStr = new Date(v.updated_at).toLocaleTimeString();
+      const popup = `<b>${v.vehicle_plate}</b><br>Driver: ${v.driver_name || 'N/A'}<br>Speed: ${v.speed} km/h<br>Updated: ${timeStr}`;
+      if (fleetMarkers[v.vehicle_plate]) {
+        fleetMarkers[v.vehicle_plate].setLatLng([v.latitude, v.longitude]).setPopupContent(popup);
+      } else {
+        fleetMarkers[v.vehicle_plate] = L.marker([v.latitude, v.longitude]).addTo(fleetMap).bindPopup(popup);
+      }
+    });
+  }
+
+  setInterval(refreshLiveFleetMap, 10000);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-view="gps"]')) refreshLiveFleetMap();
+  });
+</script>
 </body>
 </html>
