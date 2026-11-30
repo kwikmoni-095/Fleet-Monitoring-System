@@ -1,0 +1,56 @@
+/* Keep sign-in controls reachable on narrow and short phone screens. */
+@media (max-width: 760px) {
+  .login-screen {
+    align-items: flex-start;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: max(12px, env(safe-area-inset-top)) 12px
+      max(12px, env(safe-area-inset-bottom));
+  }
+
+  .login-card {
+    flex: 0 0 auto;
+    margin: auto;
+  }
+
+  /* A shorter hero exposes the sign-in form sooner. */
+  .login-brand-panel {
+    min-height: 220px;
+  }
+
+  .login-brand-copy {
+    top: 50%;
+    left: 22px;
+    right: 20px;
+  }
+
+  .login-brand-copy h1 {
+    font-size: clamp(25px, 7vw, 32px);
+    margin-bottom: 8px;
+  }
+
+  .login-brand-copy p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .login-form-content {
+    padding: 22px;
+  }
+
+  .login-form-content > p {
+    margin-bottom: 14px;
+  }
+
+  .login-card .form-group {
+    margin-bottom: 12px;
+  }
+
+  .login-card input,
+  .login-card select,
+  .login-card .btn {
+    min-height: 44px;
+  }
+}
