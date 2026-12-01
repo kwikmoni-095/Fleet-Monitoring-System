@@ -11,13 +11,13 @@ const APP_CONFIG = {
     "Operations",
     "Administration",
     "HR",
-    "Executive"
+    "Executive",
+    "Finance"
   ]
 };
-
-// Supabase Cloud Connection
-const SUPABASE_URL = "https://dwlojlqmtbxqvllrgpyw.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_dElivvcsYU-e4fY6Xb5E3g_4XwMXpiL";
+//Supabase Cloud Connection
+const SUPABASE_URL = 'https://byyrztucqrdqaeogjxsh.supabase.co';
+const SUPABASE_ANON_KEY= 'sb_publishable_JU7W4ar5eOgwMwGHRquq9w_s8AYP94K';
 
 // Initialize Supabase Client
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
