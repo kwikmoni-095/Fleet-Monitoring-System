@@ -2305,33 +2305,68 @@
         document.getElementById('loginCode').placeholder = managerLogin ? 'Enter manager access code' : 'Enter your PIN';
         document.getElementById('loginError').style.display = 'none';
       });
+async function loadStaffAccountsFromCloud() {
+  if (typeof db === 'undefined') return;
+  const { data, error } = await db.from('staff_accounts').select('*');
+  if (error || !data || data.length === 0) return;
 
-      document.getElementById('loginForm').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        const role = document.getElementById('loginRole').value;
-        const name = document.getElementById('loginName').value.trim();
-        const code = document.getElementById('loginCode').value;
-        const driverAccount = DRIVER_ACCOUNTS[name.toUpperCase()];
-        const validCredentials = role === 'manager'
-          ? name.toLowerCase() === managerAccount.username.toLowerCase() && code === managerAccount.password
-          : Boolean(driverAccount && code === driverAccount.pin);
-        if (!validCredentials) {
-          document.getElementById('loginError').style.display = 'block';
-          return;
-        }
-        currentUserRole = role;
-        refreshAll();
-        document.body.classList.remove('logged-out', 'driver-mode');
-        if (role === 'driver') {
-          currentDriverName = driverAccount.name;
-          document.body.classList.add('driver-mode');
-          document.getElementById('driverTripDate').value = todayStr;
-          document.getElementById('driverFuelDate').value = todayStr;
-          refreshDriverVehicleOptions();
-          refreshDriverFuelVehicleOptions();
-        } else {
-        }
-      });
+  const cloudDrivers = {};
+  data.forEach(row => {
+    const roleVal = (row.role || '').trim().toLowerCase();
+    const staffId = (row.staff_id || '').trim();
+    if (roleVal === 'admin' || roleVal === 'manager') {
+      managerAccount = {
+        db_id: row.id,
+        username: staffId,
+        password: row.password
+      };
+    } else if (roleVal === 'driver' && staffId) {
+      cloudDrivers[staffId.toUpperCase()] = {
+        db_id: row.id,
+        name: row.full_name || staffId,
+        pin: row.password
+      };
+    }
+  });
+
+  if (Object.keys(cloudDrivers).length > 0) {
+    DRIVER_ACCOUNTS = cloudDrivers;
+  }
+  if (typeof renderDriverAccountsAndAlerts === 'function') {
+    renderDriverAccountsAndAlerts();
+  }
+}
+document.getElementById('loginForm').addEventListener('submit', async function (ev) {
+  ev.preventDefault();
+  await loadStaffAccountsFromCloud();
+
+  const role = document.getElementById('loginRole').value;
+  const name = document.getElementById('loginName').value.trim();
+  const code = document.getElementById('loginCode').value;
+  const driverAccount = DRIVER_ACCOUNTS[name.toUpperCase()];
+
+  const validCredentials = role === 'manager'
+    ? name.toLowerCase() === managerAccount.username.toLowerCase() && code === managerAccount.password
+    : Boolean(driverAccount && code === driverAccount.pin);
+
+  if (!validCredentials) {
+    document.getElementById('loginError').style.display = 'block';
+    return;
+  }
+
+  document.getElementById('loginError').style.display = 'none';
+  currentUserRole = role;
+  refreshAll();
+  document.body.classList.remove('logged-out', 'driver-mode');
+  if (role === 'driver') {
+    currentDriverName = driverAccount.name;
+    document.body.classList.add('driver-mode');
+    document.getElementById('driverTripDate').value = todayStr;
+    document.getElementById('driverFuelDate').value = todayStr;
+  }
+});
+
+    
 
       function signOut() {
         currentDriverName = '';
@@ -2431,57 +2466,66 @@
         addDriverAlert('Completed trip submitted', currentDriverName + ' submitted trip details for ' + vehicle.plate + ' to ' + document.getElementById('driverDestination').value.trim() + '.');
         alert('Completed trip details submitted to the fleet manager.');
       });
+document.getElementById('managerAccountForm').addEventListener('submit', async function (ev) {
+  ev.preventDefault();
+  if (currentUserRole !== 'manager') return;
+  const currentPassword = document.getElementById('managerCurrentPassword').value;
+  const username = document.getElementById('managerNewUsername').value.trim();
+  const password = document.getElementById('managerNewPassword').value;
+  const confirmation = document.getElementById('managerConfirmPassword').value;
 
-      document.getElementById('managerAccountForm').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        if (currentUserRole !== 'manager') return;
-        const currentPassword = document.getElementById('managerCurrentPassword').value;
-        const username = document.getElementById('managerNewUsername').value.trim();
-        const password = document.getElementById('managerNewPassword').value;
-        const confirmation = document.getElementById('managerConfirmPassword').value;
-        if (currentPassword !== managerAccount.password) {
-          alert('The current manager password is incorrect.');
-          return;
-        }
-        if (password !== confirmation) {
-          alert('The new passwords do not match.');
-          return;
-        }
-        managerAccount = { username: username, password: password };
-        localStorage.setItem(MANAGER_ACCOUNT_KEY, JSON.stringify(managerAccount));
-        this.reset();
-        alert('Admin login updated. Use the new login name and password the next time you sign in.');
-      });
+  if (currentPassword !== managerAccount.password) {
+    alert('The current manager password is incorrect.');
+    return;
+  }
+  if (password !== confirmation) {
+    alert('The new passwords do not match.');
+    return;
+  }
 
-      let editingDriverStaffId = '';
-      document.getElementById('driverAccountForm').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        const staffId = document.getElementById('accountStaffId').value.trim().toUpperCase();
-        const name = document.getElementById('accountDriverName').value.trim();
-        const pin = document.getElementById('accountDriverPin').value;
-        if (editingDriverStaffId && editingDriverStaffId !== staffId) delete DRIVER_ACCOUNTS[editingDriverStaffId];
-        DRIVER_ACCOUNTS[staffId] = { name: name, pin: pin };
-        localStorage.setItem(DRIVER_ACCOUNTS_KEY, JSON.stringify(DRIVER_ACCOUNTS));
-        this.reset();
-        editingDriverStaffId = '';
-        document.getElementById('btnSaveDriverAccount').textContent = 'Save Driver Login';
-        document.getElementById('btnCancelAccountEdit').style.display = 'none';
-        renderDriverAccountsAndAlerts();
-      });
+  if (typeof db !== 'undefined') {
+    const query = managerAccount.db_id
+      ? db.from('staff_accounts').update({ staff_id: username, password: password }).eq('id', managerAccount.db_id)
+      : db.from('staff_accounts').insert([{ staff_id: username, password: password, full_name: 'Kwikmoni', role: 'Admin' }]);
+    const { error } = await query;
+    if (error) {
+      alert('Failed to sync password to cloud: ' + error.message);
+      return;
+    }
+  }
 
-      document.getElementById('btnCancelAccountEdit').addEventListener('click', function () {
-        editingDriverStaffId = '';
-        document.getElementById('driverAccountForm').reset();
-        document.getElementById('btnSaveDriverAccount').textContent = 'Save Driver Login';
-        this.style.display = 'none';
-      });
+  await loadStaffAccountsFromCloud();
+  this.reset();
+  alert('Admin login updated across all devices. Use the new login name and password next time you sign in.');
+});
 
-      document.getElementById('btnClearAlerts').addEventListener('click', function () {
-        if (!driverAlerts.length || !confirm('Clear all driver submission alerts?')) return;
-        driverAlerts = [];
-        localStorage.setItem(ALERTS_STORAGE_KEY, JSON.stringify(driverAlerts));
-        renderDriverAccountsAndAlerts();
-      });
+let editingDriverStaffId = '';
+document.getElementById('driverAccountForm').addEventListener('submit', async function (ev) {
+  ev.preventDefault();
+  const staffId = document.getElementById('accountStaffId').value.trim().toUpperCase();
+  const name = document.getElementById('accountDriverName').value.trim();
+  const pin = document.getElementById('accountDriverPin').value;
+
+  if (typeof db !== 'undefined') {
+    const existing = DRIVER_ACCOUNTS[editingDriverStaffId || staffId];
+    if (existing && existing.db_id) {
+      const { error } = await db.from('staff_accounts')
+        .update({ staff_id: staffId, full_name: name, password: pin, role: 'driver' })
+        .eq('id', existing.db_id);
+      if (error) { alert('Cloud update error: ' + error.message); return; }
+    } else {
+      const { error } = await db.from('staff_accounts')
+        .insert([{ staff_id: staffId, full_name: name, password: pin, role: 'driver' }]);
+      if (error) { alert('Cloud save error: ' + error.message); return; }
+    }
+  }
+
+  await loadStaffAccountsFromCloud();
+  this.reset();
+  editingDriverStaffId = '';
+  document.getElementById('btnSaveDriverAccount').textContent = 'Save Driver Login';
+  document.getElementById('btnCancelAccountEdit').style.display = 'none';
+});
 
       document.getElementById('sidebarNav').addEventListener('click', function (ev) {
         const btn = ev.target.closest('.nav-item');
