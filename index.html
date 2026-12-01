@@ -2306,65 +2306,41 @@
         document.getElementById('loginError').style.display = 'none';
       });
 async function loadStaffAccountsFromCloud() {
-  if (typeof db === 'undefined') return;
+  if (typeof db === 'undefined') {
+    alert('Error: Supabase client (db) is not loaded. Check config.js.');
+    return;
+  }
   const { data, error } = await db.from('staff_accounts').select('*');
-  if (error || !data || data.length === 0) return;
+  if (error) {
+    alert('Supabase Error: ' + error.message);
+    return;
+  }
+  if (!data || data.length === 0) {
+    alert('Supabase returned 0 rows from staff_accounts. Check Table API / RLS settings.');
+    return;
+  }
 
-  const cloudDrivers = {};
+  Object.keys(DRIVER_ACCOUNTS).forEach(k => delete DRIVER_ACCOUNTS[k]);
   data.forEach(row => {
     const roleVal = (row.role || '').trim().toLowerCase();
     const staffId = (row.staff_id || '').trim();
     if (roleVal === 'admin' || roleVal === 'manager') {
-      managerAccount = {
-        db_id: row.id,
-        username: staffId,
-        password: row.password
-      };
+      managerAccount.db_id = row.id;
+      managerAccount.username = staffId;
+      managerAccount.password = (row.password || '').trim();
     } else if (roleVal === 'driver' && staffId) {
-      cloudDrivers[staffId.toUpperCase()] = {
+      DRIVER_ACCOUNTS[staffId.toUpperCase()] = {
         db_id: row.id,
-        name: row.full_name || staffId,
-        pin: row.password
+        name: (row.full_name || staffId).trim(),
+        pin: (row.password || '').trim()
       };
     }
   });
 
-  if (Object.keys(cloudDrivers).length > 0) {
-    DRIVER_ACCOUNTS = cloudDrivers;
-  }
   if (typeof renderDriverAccountsAndAlerts === 'function') {
     renderDriverAccountsAndAlerts();
   }
 }
-document.getElementById('loginForm').addEventListener('submit', async function (ev) {
-  ev.preventDefault();
-  await loadStaffAccountsFromCloud();
-
-  const role = document.getElementById('loginRole').value;
-  const name = document.getElementById('loginName').value.trim();
-  const code = document.getElementById('loginCode').value;
-  const driverAccount = DRIVER_ACCOUNTS[name.toUpperCase()];
-
-  const validCredentials = role === 'manager'
-    ? name.toLowerCase() === managerAccount.username.toLowerCase() && code === managerAccount.password
-    : Boolean(driverAccount && code === driverAccount.pin);
-
-  if (!validCredentials) {
-    document.getElementById('loginError').style.display = 'block';
-    return;
-  }
-
-  document.getElementById('loginError').style.display = 'none';
-  currentUserRole = role;
-  refreshAll();
-  document.body.classList.remove('logged-out', 'driver-mode');
-  if (role === 'driver') {
-    currentDriverName = driverAccount.name;
-    document.body.classList.add('driver-mode');
-    document.getElementById('driverTripDate').value = todayStr;
-    document.getElementById('driverFuelDate').value = todayStr;
-  }
-});
 
     
 
