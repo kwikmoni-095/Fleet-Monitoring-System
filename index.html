@@ -634,7 +634,8 @@
     .login-hero-image {
       display: block;
       flex: 1 1 auto;
-      width: 100%;
+      width: calc(100% - 30px);
+      align-self: flex-end;
       min-height: 160px;
       max-height: 270px;
       object-fit: contain;
@@ -642,7 +643,7 @@
       background: #742630;
       border-radius: 12px;
       mix-blend-mode: normal;
-      transform: translateX(24px);
+      transform: none;
     }
 
     .login-brand-panel .brand-logo {
