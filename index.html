@@ -619,41 +619,28 @@
     }
 
     .login-brand-panel {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       min-height: 560px;
-      padding: 0;
+      padding: 32px 28px 30px;
       color: #ffffff;
       position: relative;
       overflow: hidden;
-      isolation: isolate;
       background: #5b1720;
       border-right: 5px solid var(--accent);
     }
 
-    .login-brand-panel::before {
-      content: "";
-      position: absolute;
-      inset: 31% 0 0;
-      z-index: 1;
-      background: #5b1720;
-    }
-
     .login-hero-image {
       display: block;
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 0;
+      flex: 1 1 auto;
       width: 100%;
-      height: 31%;
+      min-height: 160px;
+      max-height: 270px;
       object-fit: contain;
-      object-position: center center;
+      object-position: center;
       background: #ffffff;
-    }
-
-    .login-brand-panel > :not(.login-hero-image) {
-      position: absolute;
-      z-index: 2;
+      border-radius: 12px;
     }
 
     .login-brand-panel .brand-logo {
@@ -681,10 +668,7 @@
     }
 
     .login-brand-copy {
-      top: 54%;
-      left: 38px;
-      right: 28px;
-      transform: translateY(-50%);
+      flex: 0 0 auto;
     }
 
     .login-brand-copy h1 {
@@ -703,8 +687,7 @@
     }
 
     .login-brand-footer {
-      left: 38px;
-      bottom: 30px;
+      flex: 0 0 auto;
       color: #f2d477;
       font-size: 12px;
       letter-spacing: 0.04em;
@@ -869,15 +852,15 @@
       .login-brand-panel {
         min-height: 420px;
       }
-      .login-brand-copy {
-        left: 26px;
-        right: 24px;
+      .login-brand-panel {
+        padding: 26px 26px 24px;
+      }
+      .login-hero-image {
+        min-height: 130px;
+        max-height: 190px;
       }
       .login-brand-copy h1 {
         font-size: 28px;
-      }
-      .login-brand-footer {
-        display: none;
       }
       .login-form-content {
         padding: 30px 26px;
@@ -1011,15 +994,11 @@
   <section class="login-screen" id="loginScreen" aria-label="Sign in">
     <form class="login-card" id="loginForm">
       <div class="login-brand-panel">
-        <img class="login-hero-image" src="bus.jpg" alt="Kwik Moni fleet vehicle" />
-        <div class="brand-logo" aria-label="Kwik Moni Limited">
-          <span class="brand-logo-mark" aria-hidden="true"><strong>K</strong></span>
-          <span class="brand-wordmark">Kwik Moni<small>LIMITED</small></span>
-        </div>
         <div class="login-brand-copy">
           <h1>Keeping KML fleet Secured.</h1>
           <p>Monitoring vehicle dispatch, driver trip records, fuel logs, and fleet operations.</p>
         </div>
+        <img class="login-hero-image" src="bus.jpg" alt="Kwik Moni fleet vehicle" />
         <div class="login-brand-footer">KWIK MONI LIMITED &nbsp;·&nbsp; FLEET OPERATIONS</div>
       </div>
       <div class="login-form-content">
