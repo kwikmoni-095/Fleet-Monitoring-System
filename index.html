@@ -1649,29 +1649,17 @@
     (function () {
       const STORAGE_KEY = 'kml_fleet_monitoring_v2';
       const GPS_STORAGE_KEY = 'kml_fleet_gps_devices_v1';
-      const MANAGER_ACCESS_CODE = 'KML2026';
-      const MANAGER_ACCOUNT_KEY = 'kml_fleet_manager_account_v1';
-      let managerAccount = { username: 'admin', password: MANAGER_ACCESS_CODE };
-      const DRIVER_ACCOUNTS_KEY = 'kml_fleet_driver_accounts_v1';
       const ALERTS_STORAGE_KEY = 'kml_fleet_driver_alerts_v1';
-      // Demo-only credentials: browser storage is visible and is not production authentication.
-      const DEFAULT_DRIVER_ACCOUNTS = {
-        'KML-001': { name: 'Samuel Bani', pin: '2026' },
-        'EMP-103': { name: 'Peter Natera', pin: '2026' },
-        'EMP-101': { name: 'David Tau', pin: '2026' }
-      };
-      let DRIVER_ACCOUNTS = DEFAULT_DRIVER_ACCOUNTS;
+      let managerAccount = { username: '', password: '', db_id: null };
+      let DRIVER_ACCOUNTS = {};
       let driverAlerts = [];
       try {
-        const savedManagerAccount = localStorage.getItem(MANAGER_ACCOUNT_KEY);
-        if (savedManagerAccount) managerAccount = Object.assign(managerAccount, JSON.parse(savedManagerAccount));
-        const savedAccounts = localStorage.getItem(DRIVER_ACCOUNTS_KEY);
-        if (savedAccounts) DRIVER_ACCOUNTS = JSON.parse(savedAccounts);
+        // Remove credentials saved by older demo versions; logins now come only from Supabase.
+        localStorage.removeItem('kml_fleet_manager_account_v1');
+        localStorage.removeItem('kml_fleet_driver_accounts_v1');
         const savedAlerts = localStorage.getItem(ALERTS_STORAGE_KEY);
         if (savedAlerts) driverAlerts = JSON.parse(savedAlerts);
       } catch (error) {
-        managerAccount = { username: 'admin', password: MANAGER_ACCESS_CODE };
-        DRIVER_ACCOUNTS = JSON.parse(JSON.stringify(DEFAULT_DRIVER_ACCOUNTS));
         driverAlerts = [];
       }
 
@@ -2284,43 +2272,84 @@
         document.getElementById('loginCodeLabel').textContent = managerLogin ? 'Manager access code' : 'Personal driver PIN';
         document.getElementById('loginCode').placeholder = managerLogin ? 'Enter manager access code' : 'Enter your PIN';
         document.getElementById('loginError').style.display = 'none';
-      });
-async function loadStaffAccountsFromCloud() {
-  if (typeof db === 'undefined') {
-    alert('Error: Supabase client (db) is not loaded. Check config.js.');
-    return;
-  }
-  const { data, error } = await db.from('staff_accounts').select('*');
-  if (error) {
-    alert('Supabase Error: ' + error.message);
-    return;
-  }
-  if (!data || data.length === 0) {
-    alert('Supabase returned 0 rows from staff_accounts. Check Table API / RLS settings.');
-    return;
-  }
+             });
 
-  Object.keys(DRIVER_ACCOUNTS).forEach(k => delete DRIVER_ACCOUNTS[k]);
-  data.forEach(row => {
-    const roleVal = (row.role || '').trim().toLowerCase();
-    const staffId = (row.staff_id || '').trim();
-    if (roleVal === 'admin' || roleVal === 'manager') {
-      managerAccount.db_id = row.id;
-      managerAccount.username = staffId;
-      managerAccount.password = (row.password || '').trim();
-    } else if (roleVal === 'driver' && staffId) {
-      DRIVER_ACCOUNTS[staffId.toUpperCase()] = {
-        db_id: row.id,
-        name: (row.full_name || staffId).trim(),
-        pin: (row.password || '').trim()
-      };
-    }
-  });
+       document.getElementById('loginForm').addEventListener('submit', async function (ev) {
+         ev.preventDefault();
+         const errorEl = document.getElementById('loginError');
+         const submitBtn = this.querySelector('button[type="submit"]');
+         const role = document.getElementById('loginRole').value;
+         const staffId = document.getElementById('loginName').value.trim();
+         const password = document.getElementById('loginCode').value;
+         submitBtn.disabled = true;
+         errorEl.style.display = 'none';
 
-  if (typeof renderDriverAccountsAndAlerts === 'function') {
-    renderDriverAccountsAndAlerts();
-  }
-}
+         const result = await loadStaffAccountsFromCloud();
+         if (!result.success) {
+           errorEl.textContent = result.message;
+           errorEl.style.display = 'block';
+           submitBtn.disabled = false;
+           return;
+         }
+
+         const normalizedId = staffId.toUpperCase();
+         const validManager = role === 'manager' &&
+           managerAccount.username.toUpperCase() === normalizedId && managerAccount.password === password;
+         const driver = DRIVER_ACCOUNTS[normalizedId];
+         const validDriver = role === 'driver' && driver && driver.pin === password;
+
+         if (!validManager && !validDriver) {
+           errorEl.textContent = 'The staff ID or access code is incorrect.';
+           errorEl.style.display = 'block';
+           submitBtn.disabled = false;
+           return;
+         }
+
+         currentUserRole = validManager ? 'manager' : 'driver';
+         currentDriverName = validDriver ? driver.name : '';
+         document.body.classList.remove('logged-out');
+         document.body.classList.toggle('driver-mode', validDriver);
+         if (validDriver) {
+           refreshDriverVehicleOptions();
+           refreshDriverFuelVehicleOptions();
+         }
+         submitBtn.disabled = false;
+       });
+
+ async function loadStaffAccountsFromCloud() {
+   if (typeof db === 'undefined') {
+     return { success: false, message: 'Supabase is not configured. Check config.js.' };
+   }
+   const { data, error } = await db.from('staff_accounts').select('*');
+   if (error) {
+     return { success: false, message: 'Could not read staff_accounts: ' + error.message };
+   }
+
+   managerAccount = { username: '', password: '', db_id: null };
+   DRIVER_ACCOUNTS = {};
+   (data || []).forEach(row => {
+     const staffId = String(row.staff_id || '').trim();
+     const roleVal = String(row.role || '').trim().toLowerCase();
+     const isManager = roleVal === 'admin' || roleVal === 'manager' ||
+       (!roleVal && staffId.toLowerCase() === 'admin');
+     if (isManager) {
+       managerAccount = {
+         db_id: row.id,
+         username: staffId,
+         password: String(row.password || '').trim()
+       };
+     } else if (staffId && (!roleVal || roleVal === 'driver')) {
+       DRIVER_ACCOUNTS[staffId.toUpperCase()] = {
+         db_id: row.id,
+         name: String(row.full_name || staffId).trim(),
+         pin: String(row.password || '').trim()
+       };
+     }
+   });
+
+   renderDriverAccountsAndAlerts();
+   return { success: true, message: '' };
+ }
 
     
 
@@ -2450,7 +2479,11 @@ document.getElementById('managerAccountForm').addEventListener('submit', async f
     }
   }
 
-  await loadStaffAccountsFromCloud();
+  const reloadResult = await loadStaffAccountsFromCloud();
+  if (!reloadResult.success) {
+    alert(reloadResult.message);
+    return;
+  }
   this.reset();
   alert('Admin login updated across all devices. Use the new login name and password next time you sign in.');
 });
@@ -2476,7 +2509,11 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
     }
   }
 
-  await loadStaffAccountsFromCloud();
+  const reloadResult = await loadStaffAccountsFromCloud();
+  if (!reloadResult.success) {
+    alert(reloadResult.message);
+    return;
+  }
   this.reset();
   editingDriverStaffId = '';
   document.getElementById('btnSaveDriverAccount').textContent = 'Save Driver Login';
@@ -2599,7 +2636,7 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
         saveState();
       });
 
-      document.body.addEventListener('click', function (ev) {
+      document.body.addEventListener('click', async function (ev) {
         const btn = ev.target.closest('[data-action]');
         if (!btn) return;
         const action = btn.getAttribute('data-action');
@@ -2616,11 +2653,19 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
           document.getElementById('btnCancelAccountEdit').style.display = 'inline-flex';
         } else if (action === 'delete-driver-account' && currentUserRole === 'manager') {
           const staffId = btn.getAttribute('data-staff-id');
-          if (DRIVER_ACCOUNTS[staffId] && confirm('Remove the driver login for ' + staffId + '?')) {
-            delete DRIVER_ACCOUNTS[staffId];
-            localStorage.setItem(DRIVER_ACCOUNTS_KEY, JSON.stringify(DRIVER_ACCOUNTS));
-            renderDriverAccountsAndAlerts();
+          const account = DRIVER_ACCOUNTS[staffId];
+          if (!account || !confirm('Remove the driver login for ' + staffId + '?')) return;
+          if (typeof db === 'undefined' || !account.db_id) {
+            alert('This driver account is not linked to a Supabase record and cannot be removed here.');
+            return;
           }
+          const { error } = await db.from('staff_accounts').delete().eq('id', account.db_id);
+          if (error) {
+            alert('Could not remove driver login: ' + error.message);
+            return;
+          }
+          const reloadResult = await loadStaffAccountsFromCloud();
+          if (!reloadResult.success) alert(reloadResult.message);
         } else if (action === 'edit-veh') {
           openEditVehicleModal(Number(btn.getAttribute('data-idx')));
         } else if (action === 'del-veh') {
