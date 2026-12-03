@@ -2329,7 +2329,8 @@
         });
 
         if (authError || !authData?.user) {
-          errorEl.textContent = 'The staff ID or access code is incorrect.';
+          errorEl.textContent = authError ? authError.message : 'Login failed.';
+
           errorEl.style.display = 'block';
           submitBtn.disabled = false;
           return;
