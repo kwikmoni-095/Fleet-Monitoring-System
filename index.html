@@ -2274,86 +2274,139 @@
         document.getElementById('loginError').style.display = 'none';
              });
 
-       document.getElementById('loginForm').addEventListener('submit', async function (ev) {
-         ev.preventDefault();
-         const errorEl = document.getElementById('loginError');
-         const submitBtn = this.querySelector('button[type="submit"]');
-         const role = document.getElementById('loginRole').value;
-         const staffId = document.getElementById('loginName').value.trim();
-         const password = document.getElementById('loginCode').value;
-         submitBtn.disabled = true;
-         errorEl.style.display = 'none';
+            function applyAuthenticatedSession(staffRow, selectedRole) {
+        const roleVal = String(staffRow.role || '').trim().toLowerCase();
+        const isManager = roleVal === 'admin' || roleVal === 'manager' ||
+          (!roleVal && String(staffRow.staff_id || '').toLowerCase() === 'admin');
 
-         const result = await loadStaffAccountsFromCloud();
-         if (!result.success) {
-           errorEl.textContent = result.message;
-           errorEl.style.display = 'block';
-           submitBtn.disabled = false;
-           return;
-         }
+        if (selectedRole && selectedRole === 'manager' && !isManager) {
+          return { ok: false, message: 'This account does not have Fleet Admin / Manager access.' };
+        }
+        if (selectedRole && selectedRole === 'driver' && isManager) {
+          return { ok: false, message: 'Please select "Fleet admin / manager" as your access type.' };
+        }
 
-         const normalizedId = staffId.toUpperCase();
-         const validManager = role === 'manager' &&
-           managerAccount.username.toUpperCase() === normalizedId && managerAccount.password === password;
-         const driver = DRIVER_ACCOUNTS[normalizedId];
-         const validDriver = role === 'driver' && driver && driver.pin === password;
+        currentUserRole = isManager ? 'manager' : 'driver';
+        currentDriverName = isManager ? '' : String(staffRow.full_name || staffRow.staff_id).trim();
 
-         if (!validManager && !validDriver) {
-           errorEl.textContent = 'The staff ID or access code is incorrect.';
-           errorEl.style.display = 'block';
-           submitBtn.disabled = false;
-           return;
-         }
+        document.body.classList.remove('logged-out');
+        document.body.classList.toggle('driver-mode', !isManager);
 
-         currentUserRole = validManager ? 'manager' : 'driver';
-         currentDriverName = validDriver ? driver.name : '';
-         document.body.classList.remove('logged-out');
-         document.body.classList.toggle('driver-mode', validDriver);
-         if (validDriver) {
-           refreshDriverVehicleOptions();
-           refreshDriverFuelVehicleOptions();
-         }
-         submitBtn.disabled = false;
-       });
+        if (!isManager) {
+          const tripDateEl = document.getElementById('driverTripDate');
+          const fuelDateEl = document.getElementById('driverFuelDate');
+          if (tripDateEl) tripDateEl.value = todayStr;
+          if (fuelDateEl) fuelDateEl.value = todayStr;
+          refreshDriverVehicleOptions();
+          refreshDriverFuelVehicleOptions();
+        }
+        return { ok: true };
+      }
 
- async function loadStaffAccountsFromCloud() {
-   if (typeof db === 'undefined') {
-     return { success: false, message: 'Supabase is not configured. Check config.js.' };
-   }
-   const { data, error } = await db.from('staff_accounts').select('*');
-   if (error) {
-     return { success: false, message: 'Could not read staff_accounts: ' + error.message };
-   }
+      document.getElementById('loginForm').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const errorEl = document.getElementById('loginError');
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const selectedRole = document.getElementById('loginRole').value;
+        const rawId = document.getElementById('loginName').value.trim();
+        const password = document.getElementById('loginCode').value;
 
-   managerAccount = { username: '', password: '', db_id: null };
-   DRIVER_ACCOUNTS = {};
-   (data || []).forEach(row => {
-     const staffId = String(row.staff_id || '').trim();
-     const roleVal = String(row.role || '').trim().toLowerCase();
-     const isManager = roleVal === 'admin' || roleVal === 'manager' ||
-       (!roleVal && staffId.toLowerCase() === 'admin');
-     if (isManager) {
-       managerAccount = {
-         db_id: row.id,
-         username: staffId,
-         password: String(row.password || '').trim()
-       };
-     } else if (staffId && (!roleVal || roleVal === 'driver')) {
-       DRIVER_ACCOUNTS[staffId.toUpperCase()] = {
-         db_id: row.id,
-         name: String(row.full_name || staffId).trim(),
-         pin: String(row.password || '').trim()
-       };
-     }
-   });
+        if (typeof db === 'undefined') {
+          errorEl.textContent = 'Supabase is not configured. Check config.js.';
+          errorEl.style.display = 'block';
+          return;
+        }
 
-   renderDriverAccountsAndAlerts();
-   return { success: true, message: '' };
- }
+        submitBtn.disabled = true;
+        errorEl.style.display = 'none';
 
-    
+        const cleanId = rawId.toLowerCase();
+        const email = cleanId.includes('@') ? cleanId : `${cleanId}@kwikmoni.internal`;
 
-      function signOut() {
+        const { data: authData, error: authError } = await db.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+        if (authError || !authData?.user) {
+          errorEl.textContent = 'The staff ID or access code is incorrect.';
+          errorEl.style.display = 'block';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const result = await loadStaffAccountsFromCloud();
+        if (!result.success) {
+          await db.auth.signOut();
+          errorEl.textContent = result.message;
+          errorEl.style.display = 'block';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const matchedRow = (result.rows || []).find(r => r.auth_uid === authData.user.id) ||
+          (result.rows || []).find(r => String(r.staff_id || '').trim().toLowerCase() === cleanId);
+
+        if (!matchedRow) {
+          await db.auth.signOut();
+          errorEl.textContent = 'Account is not linked to a staff profile.';
+          errorEl.style.display = 'block';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const routeResult = applyAuthenticatedSession(matchedRow, selectedRole);
+        if (!routeResult.ok) {
+          await db.auth.signOut();
+          errorEl.textContent = routeResult.message;
+          errorEl.style.display = 'block';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        await syncFromSupabase();
+        submitBtn.disabled = false;
+      });
+
+      async function loadStaffAccountsFromCloud() {
+        if (typeof db === 'undefined') {
+          return { success: false, message: 'Supabase is not configured. Check config.js.', rows: [] };
+        }
+        const { data, error } = await db.from('staff_accounts').select('*');
+        if (error) {
+          return { success: false, message: 'Could not read staff_accounts: ' + error.message, rows: [] };
+        }
+
+        managerAccount = { username: '', password: '', db_id: null };
+        DRIVER_ACCOUNTS = {};
+        (data || []).forEach(row => {
+          const staffId = String(row.staff_id || '').trim();
+          const roleVal = String(row.role || '').trim().toLowerCase();
+          const isManager = roleVal === 'admin' || roleVal === 'manager' ||
+            (!roleVal && staffId.toLowerCase() === 'admin');
+          if (isManager) {
+            managerAccount = {
+              db_id: row.id,
+              username: staffId,
+              auth_uid: row.auth_uid || null
+            };
+          } else if (staffId && (!roleVal || roleVal === 'driver')) {
+            DRIVER_ACCOUNTS[staffId.toUpperCase()] = {
+              db_id: row.id,
+              name: String(row.full_name || staffId).trim(),
+              auth_uid: row.auth_uid || null
+            };
+          }
+        });
+
+        renderDriverAccountsAndAlerts();
+        return { success: true, message: '', rows: data || [] };
+      }
+
+      async function signOut() {
+        if (typeof db !== 'undefined') {
+          await db.auth.signOut();
+        }
         currentDriverName = '';
         currentUserRole = '';
         document.body.classList.remove('driver-mode');
@@ -2451,42 +2504,51 @@
         addDriverAlert('Completed trip submitted', currentDriverName + ' submitted trip details for ' + vehicle.plate + ' to ' + document.getElementById('driverDestination').value.trim() + '.');
         alert('Completed trip details submitted to the fleet manager.');
       });
-document.getElementById('managerAccountForm').addEventListener('submit', async function (ev) {
-  ev.preventDefault();
-  if (currentUserRole !== 'manager') return;
-  const currentPassword = document.getElementById('managerCurrentPassword').value;
-  const username = document.getElementById('managerNewUsername').value.trim();
-  const password = document.getElementById('managerNewPassword').value;
-  const confirmation = document.getElementById('managerConfirmPassword').value;
+      document.getElementById('managerAccountForm').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (currentUserRole !== 'manager' || typeof db === 'undefined') return;
 
-  if (currentPassword !== managerAccount.password) {
-    alert('The current manager password is incorrect.');
-    return;
-  }
-  if (password !== confirmation) {
-    alert('The new passwords do not match.');
-    return;
-  }
+        const currentPassword = document.getElementById('managerCurrentPassword').value;
+        const username = document.getElementById('managerNewUsername').value.trim();
+        const password = document.getElementById('managerNewPassword').value;
+        const confirmation = document.getElementById('managerConfirmPassword').value;
 
-  if (typeof db !== 'undefined') {
-    const query = managerAccount.db_id
-      ? db.from('staff_accounts').update({ staff_id: username, password: password }).eq('id', managerAccount.db_id)
-      : db.from('staff_accounts').insert([{ staff_id: username, password: password, full_name: 'Kwikmoni', role: 'Admin' }]);
-    const { error } = await query;
-    if (error) {
-      alert('Failed to sync password to cloud: ' + error.message);
-      return;
-    }
-  }
+        if (password !== confirmation) {
+          alert('The new passwords do not match.');
+          return;
+        }
 
-  const reloadResult = await loadStaffAccountsFromCloud();
-  if (!reloadResult.success) {
-    alert(reloadResult.message);
-    return;
-  }
-  this.reset();
-  alert('Admin login updated across all devices. Use the new login name and password next time you sign in.');
-});
+        const { data: userData } = await db.auth.getUser();
+        const currentEmail = userData?.user?.email;
+        if (!currentEmail) {
+          alert('Session expired. Please sign in again.');
+          return;
+        }
+
+        const { error: verifyErr } = await db.auth.signInWithPassword({
+          email: currentEmail,
+          password: currentPassword
+        });
+        if (verifyErr) {
+          alert('The current manager password is incorrect.');
+          return;
+        }
+
+        const { error: updateAuthErr } = await db.auth.updateUser({ password: password });
+        if (updateAuthErr) {
+          alert('Failed to update password: ' + updateAuthErr.message);
+          return;
+        }
+
+        if (managerAccount.db_id && username) {
+          await db.from('staff_accounts').update({ staff_id: username }).eq('id', managerAccount.db_id);
+        }
+
+        await loadStaffAccountsFromCloud();
+        this.reset();
+        alert('Admin password updated securely. Use the new password next time you sign in.');
+      });
+
 
 let editingDriverStaffId = '';
 document.getElementById('driverAccountForm').addEventListener('submit', async function (ev) {
@@ -2773,8 +2835,23 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
           saveState();
         }
       });
-      syncFromSupabase();
-      refreshAll();
+         (async function initAppSession() {
+        if (typeof db === 'undefined') {
+          syncFromSupabase();
+          return;
+        }
+        const { data: { session } } = await db.auth.getSession();
+        if (session?.user) {
+          const result = await loadStaffAccountsFromCloud();
+          const matchedRow = (result.rows || []).find(r => r.auth_uid === session.user.id);
+          if (matchedRow && applyAuthenticatedSession(matchedRow, null).ok) {
+            await syncFromSupabase();
+            return;
+          }
+        }
+        refreshAll();
+      })();
+
     })();
   </script>
 <script>
