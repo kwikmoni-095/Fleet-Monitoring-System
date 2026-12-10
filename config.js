@@ -15,9 +15,11 @@ const APP_CONFIG = {
     "Finance"
   ]
 };
-//Supabase Cloud Connection
-const SUPABASE_URL = 'https://byyrztucqrdqaeogjxsh.co';
+
+// Supabase Cloud Connection
+const SUPABASE_URL = 'https://byyrztucqrdqaeogjxsh.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_JU7W4ar5eOgwMwGHRquq9w_s8AYP94K';
+
 // Initialize Supabase Client
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -26,3 +28,4 @@ const mobileStylesheet = document.createElement("link");
 mobileStylesheet.rel = "stylesheet";
 mobileStylesheet.href = new URL("./mobile.css", document.currentScript.src).href;
 document.head.appendChild(mobileStylesheet);
+
