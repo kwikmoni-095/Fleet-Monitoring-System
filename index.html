@@ -2373,7 +2373,8 @@
         if (typeof db === 'undefined') {
           return { success: false, message: 'Supabase is not configured. Check config.js.', rows: [] };
         }
-        const { data, error } = await db.from('staff_accounts').select('*');
+        const { data, error } = await db.from('staff_accounts')
+          .select('id, staff_id, full_name, role, auth_uid');
         if (error) {
           return { success: false, message: 'Could not read staff_accounts: ' + error.message, rows: [] };
         }
