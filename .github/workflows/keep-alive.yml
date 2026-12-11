@@ -10,8 +10,12 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase REST API
+      - name: Ping Supabase Auth Health
         run: |
-          curl -f -s -o /dev/null \
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/"
+            "${{ secrets.SUPABASE_URL }}/auth/v1/health")
+          echo "Supabase HTTP Status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            exit 1
+          fi
