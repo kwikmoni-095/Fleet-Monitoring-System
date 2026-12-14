@@ -2926,9 +2926,30 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
       container.style.display = 'block';
       container.style.padding = '0';
       fleetMap = L.map('gpsMapPlaceholder').setView([-9.4438, 147.1803], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(fleetMap);
+         const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    });
+
+            const satelliteLayer = L.tileLayer('https://server.' + 'arcgisonline.com'/ArcGIS/rest/services/ + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+
+      maxZoom: 19,
+      attribution: '&copy; Esri World Imagery'
+    });
+       const roadLabelsLayer = L.tileLayer('https://server.' + 'arcgisonline.com'/ArcGIS/rest/services/ + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+ 
+
+      maxZoom: 19
+    });
+
+    const satelliteHybrid = L.layerGroup([satelliteLayer, roadLabelsLayer]);
+    satelliteHybrid.addTo(fleetMap);
+
+    L.control.layers({
+      'Satellite + Roads': satelliteHybrid,
+      'Street Map': streetLayer
+    }).addTo(fleetMap);
+
     }
 
     setTimeout(() => fleetMap.invalidateSize(), 200);
