@@ -2931,15 +2931,15 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
       attribution: '&copy; OpenStreetMap'
     });
 
-            const satelliteLayer = L.tileLayer('https://server.' + 'arcgisonline.com'/ArcGIS/rest/services/ + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            const satelliteLayer = L.tileLayer('https://server.' + 'arcgisonline.com/ArcGIS/rest/services/ + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
 
-      maxZoom: 19,
+      maxZoom: 17,
       attribution: '&copy; Esri World Imagery'
     });
-       const roadLabelsLayer = L.tileLayer('https://server.' + 'arcgisonline.com'/ArcGIS/rest/services/ + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+       const roadLabelsLayer = L.tileLayer('https://server.' + 'arcgisonline.com/ArcGIS/rest/services/ + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
  
 
-      maxZoom: 19
+      maxZoom: 17
     });
 
     const satelliteHybrid = L.layerGroup([satelliteLayer, roadLabelsLayer]);
