@@ -1355,7 +1355,7 @@
         <div class="card">
           <div class="card-header">
             <h3>Live Vehicle Locations</h3>
-            <span class="badge badge-neutral">Integration pending</span>
+            <span id="gpsLiveStatusBadge" class="badge" style="background:#dcfce7; color:#166534; border:1px solid #86efac;">● Live GPS Active</span>
           </div>
           <div class="card-body" id="gpsMapPlaceholder" style="min-height:180px; display:flex; align-items:center; justify-content:center; text-align:center; background:#f8fafc; color:var(--text-muted);">
             <p>Live locations will appear here after a GPS provider or phone app is connected.<br />No live location data is currently being received.</p>
@@ -2935,6 +2935,11 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
 
     const { data } = await db.from('vehicle_locations').select('*');
     if (!data) return;
+      const gpsBadge = document.getElementById('gpsLiveStatusBadge');
+  if (gpsBadge) {
+    gpsBadge.textContent = data.length > 0 ? `● ${data.length} Vehicle${data.length > 1 ? 's' : ''} Live` : '● Live GPS Ready';
+  }
+
 
     data.forEach((v) => {
       const timeStr = new Date(v.updated_at).toLocaleTimeString();
