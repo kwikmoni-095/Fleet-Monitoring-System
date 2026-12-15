@@ -1769,6 +1769,7 @@
         liveSyncStarted = true;
 
         function safeReload() {
+            if (Date.now() < pauseSyncUntil) return;
           // Do not overwrite forms while a driver is logged in or someone is typing/selecting
           if (typeof currentUserRole !== 'undefined' && currentUserRole !== 'manager') return;
           const activeTag = document.activeElement ? document.activeElement.tagName : '';
@@ -1794,9 +1795,10 @@
           }
         }, 10000);
       }
+      let pauseSyncUntil = 0;
 
 
-      async function saveState() {
+      async function saveState() { pauseSyncUntil = Date.now() + 10000; 
         if (typeof db === 'undefined') {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           refreshAll();
