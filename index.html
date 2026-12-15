@@ -2732,12 +2732,22 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
           if (!reloadResult.success) alert(reloadResult.message);
         } else if (action === 'edit-veh') {
           openEditVehicleModal(Number(btn.getAttribute('data-idx')));
-        } else if (action === 'del-veh') {
-          const idx = Number(btn.getAttribute('data-idx'));
-          if (state.vehicles[idx] && confirm('Remove vehicle ' + state.vehicles[idx].plate + ' from registry?')) {
-            state.vehicles.splice(idx, 1);
-            saveState();
+            } else if (action === 'del-veh') {
+      const idx = Number(btn.getAttribute('data-idx'));
+      const vehToDelete = state.vehicles[idx];
+      if (vehToDelete && confirm('Remove vehicle ' + vehToDelete.plate + ' from registry?')) {
+        if (vehToDelete.db_id && typeof db !== 'undefined') {
+          const { error } = await db.from('vehicles').delete().eq('id', vehToDelete.db_id);
+          if (error) {
+            alert('Could not delete vehicle from cloud: ' + error.message);
+            return;
           }
+        }
+        state.vehicles.splice(idx, 1);
+        saveState();
+      }
+    }
+      
         } else if (action === 'complete-trip') {
           const tripId = btn.getAttribute('data-id');
           const trip = state.trips.find(function (t) { return t.id === tripId; });
