@@ -2960,31 +2960,25 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
       container.style.display = 'block';
       container.style.padding = '0';
       fleetMap = L.map('gpsMapPlaceholder').setView([-9.4438, 147.1803], 12);
-         const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap'
-    });
-
-            const esriBase = ['https:/', 'server.' + 'arcgisonline.com', 'ArcGIS', 'rest', 'services'].join('/');
-
-      const satelliteLayer = L.tileLayer(esriBase + '/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 17,
-        attribution: '&copy; Esri World Imagery'
+      const googleBase = ['https:/', '{s}.google.com', 'vt'].join('/');
+      const streetLayer = L.tileLayer(googleBase + '/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        attribution: '&copy; Google Maps'
       });
-      const roadLabelsLayer = L.tileLayer(esriBase + '/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 17
+
+      const satelliteHybrid = L.tileLayer(googleBase + '/lyrs=y&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        attribution: '&copy; Google Maps'
       });
- 
-  
 
+      satelliteHybrid.addTo(fleetMap);
 
-    const satelliteHybrid = L.layerGroup([satelliteLayer, roadLabelsLayer]);
-    satelliteHybrid.addTo(fleetMap);
-
-    L.control.layers({
-      'Satellite + Roads': satelliteHybrid,
-      'Street Map': streetLayer
-    }).addTo(fleetMap);
+      L.control.layers({
+        'Satellite + Roads': satelliteHybrid,
+        'Street Map': streetLayer
+      }).addTo(fleetMap);
 
     }
 
