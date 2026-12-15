@@ -1760,7 +1760,31 @@
         }
         const lbl = document.getElementById('storageModeLabel');
         if (lbl) lbl.textContent = 'Cloud Live (Supabase)';
+        startAutoCloudSync(syncFromSupabase);
         refreshAll();
+      }
+      let liveSyncStarted = false;
+      function startAutoCloudSync(reloadFn) {
+        if (liveSyncStarted || typeof db === 'undefined') return;
+        liveSyncStarted = true;
+
+        // 1. Instant Realtime updates when drivers submit trips, fuel, or staff changes
+        db.channel('kml-fleet-live-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'trips' }, () => reloadFn())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'fuel_logs' }, () => reloadFn())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'vehicles' }, () => reloadFn())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'staff_accounts' }, () => {
+            if (typeof loadStaffAccountsFromCloud === 'function') loadStaffAccountsFromCloud();
+          })
+          .subscribe();
+
+        // 2. Backup 10-second background sync (works even if Realtime isn't toggled on)
+        setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            reloadFn();
+            if (typeof loadStaffAccountsFromCloud === 'function') loadStaffAccountsFromCloud();
+          }
+        }, 10000);
       }
 
       async function saveState() {
