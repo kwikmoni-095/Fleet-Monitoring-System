@@ -2766,12 +2766,11 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
             alert('Could not delete vehicle from cloud: ' + error.message);
             return;
           }
-        
+        }
         state.vehicles.splice(idx, 1);
         saveState();
       }
     
-
       
         } else if (action === 'complete-trip') {
           const tripId = btn.getAttribute('data-id');
