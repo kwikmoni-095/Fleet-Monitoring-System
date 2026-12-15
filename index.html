@@ -2756,7 +2756,7 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
           if (!reloadResult.success) alert(reloadResult.message);
         } else if (action === 'edit-veh') {
           openEditVehicleModal(Number(btn.getAttribute('data-idx')));
-            } else if (action === 'del-veh') {
+        } else if (action === 'del-veh') {
       const idx = Number(btn.getAttribute('data-idx'));
       const vehToDelete = state.vehicles[idx];
       if (vehToDelete && confirm('Remove vehicle ' + vehToDelete.plate + ' from registry?')) {
@@ -2766,11 +2766,12 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
             alert('Could not delete vehicle from cloud: ' + error.message);
             return;
           }
-        }
+        
         state.vehicles.splice(idx, 1);
         saveState();
       }
-    }
+    
+
       
         } else if (action === 'complete-trip') {
           const tripId = btn.getAttribute('data-id');
@@ -2965,16 +2966,18 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
       attribution: '&copy; OpenStreetMap'
     });
 
-            const satelliteLayer = L.tileLayer('https://server.' + 'arcgisonline.com/ArcGIS/rest/services/ + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            const esriBase = ['https:/', 'server.' + 'arcgisonline.com', 'ArcGIS', 'rest', 'services'].join('/');
 
-      maxZoom: 17,
-      attribution: '&copy; Esri World Imagery'
-    });
-       const roadLabelsLayer = L.tileLayer('https://server.' + 'arcgisonline.com/ArcGIS/rest/services/ + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+      const satelliteLayer = L.tileLayer(esriBase + '/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 17,
+        attribution: '&copy; Esri World Imagery'
+      });
+      const roadLabelsLayer = L.tileLayer(esriBase + '/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 17
+      });
  
+  
 
-      maxZoom: 17
-    });
 
     const satelliteHybrid = L.layerGroup([satelliteLayer, roadLabelsLayer]);
     satelliteHybrid.addTo(fleetMap);
