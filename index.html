@@ -1768,24 +1768,33 @@
         if (liveSyncStarted || typeof db === 'undefined') return;
         liveSyncStarted = true;
 
+        function safeReload() {
+          // Do not overwrite forms while a driver is logged in or someone is typing/selecting
+          if (typeof currentUserRole !== 'undefined' && currentUserRole !== 'manager') return;
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (['INPUT', 'SELECT', 'TEXTAREA'].includes(activeTag)) return;
+          reloadFn();
+        }
+
         // 1. Instant Realtime updates when drivers submit trips, fuel, or staff changes
         db.channel('kml-fleet-live-sync')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'trips' }, () => reloadFn())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'fuel_logs' }, () => reloadFn())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'vehicles' }, () => reloadFn())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'trips' }, () => safeReload())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'fuel_logs' }, () => safeReload())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'vehicles' }, () => safeReload())
           .on('postgres_changes', { event: '*', schema: 'public', table: 'staff_accounts' }, () => {
             if (typeof loadStaffAccountsFromCloud === 'function') loadStaffAccountsFromCloud();
           })
           .subscribe();
 
-        // 2. Backup 10-second background sync (works even if Realtime isn't toggled on)
+        // 2. Backup 10-second background sync (only when Admin is viewing and not typing)
         setInterval(() => {
           if (document.visibilityState === 'visible') {
-            reloadFn();
+            safeReload();
             if (typeof loadStaffAccountsFromCloud === 'function') loadStaffAccountsFromCloud();
           }
         }, 10000);
       }
+
 
       async function saveState() {
         if (typeof db === 'undefined') {
