@@ -883,94 +883,233 @@
       }
     }
 
-    /* Brand balance: a strong maroon navigation panel against a white and warm-yellow workspace. */
+    /* Fleet operations dashboard theme */
+    :root {
+      --bg-app: #0b111a;
+      --bg-sidebar: #0d1520;
+      --bg-sidebar-hover: #162434;
+      --bg-sidebar-active: rgba(16, 185, 129, 0.16);
+      --bg-card: #151e2c;
+      --text-main: #e5edf6;
+      --text-muted: #93a4b8;
+      --text-light: #d7e2ee;
+      --border: #263345;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #34d399;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.14);
+      --radius: 12px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+    }
+
+    body { background: var(--bg-app); color: var(--text-main); }
     .sidebar {
-      background-color: #5b1720;
-      border-right-color: #f2d477;
-      color: #ffffff;
+      width: 240px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      color: var(--text-light);
     }
-
     .sidebar .brand {
-      background: #5b1720;
-      border-bottom-color: rgba(255, 255, 255, 0.2);
+      background: var(--bg-sidebar);
+      border-bottom-color: var(--border);
     }
-
     .sidebar .brand-logo,
     .sidebar .brand h1 {
-      color: #ffffff;
+      color: var(--text-main);
     }
-
     .sidebar .brand-logo-mark {
-      background: #f2d477;
-      color: #5b1720;
+      background: var(--success-bg);
+      color: var(--accent);
+      box-shadow: none;
     }
-
-    .sidebar .brand p {
-      color: #f8e8e9;
-    }
-
-    .sidebar .sidebar-footer {
-      color: #f8e8e9;
-    }
-
-    .sidebar .nav-label {
-      color: #f2d477;
-    }
-
-    .sidebar .nav-item {
-      color: #ffffff;
-    }
-
+    .sidebar .brand p,
+    .sidebar .sidebar-footer,
+    .sidebar .nav-label { color: var(--text-muted); }
+    .sidebar .nav-item { color: #a7b6c8; }
+    .nav-icon { display: inline-grid; place-items: center; width: 18px; color: #8294aa; font-size: 15px; }
     .sidebar .nav-item:hover {
-      background-color: rgba(242, 212, 119, 0.18);
-      color: #ffffff;
+      background: var(--bg-sidebar-hover);
+      color: var(--text-main);
     }
-
     .sidebar .nav-item.active {
-      background-color: #f2d477;
-      color: #321013;
+      background: var(--bg-sidebar-active);
+      color: var(--accent);
     }
-
-    .sidebar .sidebar-footer {
-      border-top-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .main {
-      background: linear-gradient(135deg, #f1d9dc 0%, #fffafa 58%, #fff3cf 100%);
-    }
-
+    .sidebar .sidebar-footer { border-top-color: var(--border); }
+    .main { background: var(--bg-app); }
     .topbar {
-      background: transparent;
-      border-bottom: 0;
-      padding-bottom: 0;
+      position: static;
+      padding: 20px 30px 12px;
+      background: var(--bg-app);
+      border: 0;
     }
-
     .topbar-title h2 {
-      display: none;
+      display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--text-main);
+      font-size: 22px;
     }
-
-          .topbar-title p {
-      display: none;
-    }
-
-    .topbar-actions .btn {
-      background: #ffffff;
-      color: #5b1720;
-      border-color: #ffffff;
-    }
-
+    .topbar-title p { display: block; color: var(--text-muted); margin-top: 5px; }
+    .topbar-actions .btn,
     .topbar-actions .btn:hover {
-      background: #fff5d4;
-      border-color: #fff5d4;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border);
     }
-
-    .card {
-      background: #fffefd;
-      border-color: #ead8d5;
+    .topbar-actions .btn-primary,
+    .topbar-actions .btn-primary:hover { background: var(--primary); color: #04251c; border-color: var(--primary); }
+    .content { max-width: 1600px; padding: 18px 30px 32px; }
+    .card, .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
     }
-
-    .card-header {
-      background: linear-gradient(100deg, #f3dfe0 0%, #fff5d4 100%);
+    .card-header { background: transparent; border-bottom-color: var(--border); }
+    .card-header h3 { color: var(--text-main); }
+    .card-body { color: var(--text-light); }
+    input, select, textarea {
+      color: var(--text-main);
+      background: #0f1722;
+      border-color: var(--border);
+    }
+    th { background: #101925; color: var(--text-muted); border-color: var(--border); }
+    td { border-color: var(--border); }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
+    .btn-outline { background: #182332; border-color: var(--border); color: var(--text-main); }
+    .btn-outline:hover { background: #202e40; }
+    .btn-primary { background: var(--primary); color: #04251c; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .badge-success, .badge-warning, .badge-danger, .badge-info { border: 1px solid transparent; }
+    .badge-neutral { background: #263345; color: #cbd5e1; }
+    .modal { background: var(--bg-card); color: var(--text-main); }
+    .modal-header, .modal-footer { border-color: var(--border); }
+    .modal-footer { background: #101925; }
+    .form-group label { color: var(--text-muted); }
+    .fleet-quick-list { padding: 8px 12px 14px; }
+    .fleet-quick-title { color: var(--text-muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 0 9px 8px; }
+    .fleet-quick-row { display: flex; align-items: center; gap: 9px; padding: 8px 9px; color: var(--text-light); font-size: 11px; border-radius: 7px; }
+    .fleet-quick-copy { min-width: 0; flex: 1; }
+    .fleet-quick-copy strong, .fleet-quick-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fleet-quick-copy span { color: var(--text-muted); font-size: 10px; margin-top: 2px; }
+    .fleet-quick-status { color: var(--text-muted); font-size: 10px; white-space: nowrap; }
+    .fleet-status-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 9px currentColor; color: var(--success); }
+    .fleet-status-dot.idle { background: var(--warning); color: var(--warning); }
+    .dashboard-heading { display: none; }
+    .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { border-left: 1px solid var(--border); padding: 17px 18px; min-width: 0; }
+    .kpi-label { color: var(--text-muted); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+    .kpi-value { color: var(--text-main); font-size: 25px; }
+    .kpi-sub { color: var(--text-muted); font-size: 11px; }
+    .dashboard-row { display: grid; gap: 16px; margin-bottom: 16px; }
+    .dashboard-live-row { grid-template-columns: minmax(280px, .7fr) minmax(0, 1.3fr); }
+    .dashboard-analytics-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dashboard-card { margin: 0; min-width: 0; }
+    .dashboard-card .card-header { padding: 14px 16px; }
+    .dashboard-card .card-body { padding: 14px 16px; }
+    .chart-meta { display: flex; gap: 18px; color: var(--text-muted); font-size: 10px; }
+    .chart-legend { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .legend-dot.cyan { background: var(--info); }
+    .chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart-gridline { stroke: #263345; stroke-width: 1; }
+    .chart-label { fill: #8192a8; font-size: 9px; }
+    .chart-line { fill: none; stroke: #34d399; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-line.cyan { stroke: #38bdf8; }
+    .chart-fill { fill: url(#fleetAreaGradient); opacity: .2; }
+    .chart-empty { color: var(--text-muted); font-size: 12px; text-align: center; padding: 28px 8px; }
+    .chart-footnote { color: var(--text-muted); font-size: 10px; margin-top: 8px; }
+    .status-mix { display: grid; gap: 18px; padding: 12px 0; }
+    .status-mix-row > div:first-child { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 11px; margin-bottom: 7px; }
+    .status-mix-row strong { color: var(--text-main); }
+    .status-mix-track { height: 7px; overflow: hidden; border-radius: 99px; background: #263345; }
+    .status-mix-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    .status-mix-track.cyan span { background: var(--info); }
+    .status-mix-track.amber span { background: var(--warning); }
+    .mini-metrics { display: flex; gap: 18px; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 10px; }
+    .mini-metric strong { display: block; color: var(--text-main); font-size: 16px; }
+    .mini-metric span { color: var(--text-muted); font-size: 10px; }
+    .map-frame { position: relative; height: 300px; overflow: hidden; border-radius: 8px; background: #0c1520; }
+    #dashboardMap { height: 100%; width: 100%; background: #0c1520; }
+    .map-detail { position: absolute; z-index: 500; top: 12px; right: 12px; width: 165px; padding: 11px 12px; background: rgba(15, 23, 34, .94); border: 1px solid #344256; border-radius: 9px; box-shadow: 0 8px 20px rgba(0,0,0,.25); pointer-events: none; }
+    .map-detail-label { color: var(--text-muted); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; }
+    .map-detail strong { display: block; margin: 5px 0 2px; font-size: 15px; }
+    .map-detail span { color: var(--accent); font-size: 11px; }
+    .vehicle-map-marker { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #8cf6cf; border-radius: 50%; background: rgba(16, 185, 129, .23); color: #d1fae5; box-shadow: 0 0 14px rgba(16,185,129,.8); font-size: 8px; font-weight: 800; }
+    .driver-rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: center; }
+    .driver-ring { width: 64px; height: 64px; display: grid; place-items: center; margin: 2px auto 8px; border-radius: 50%; background: conic-gradient(var(--accent) var(--ring-progress), #293649 0); position: relative; }
+    .driver-ring::before { content: ""; position: absolute; inset: 5px; background: var(--bg-card); border-radius: 50%; }
+    .driver-ring strong { position: relative; font-size: 12px; }
+    .driver-name { color: var(--text-main); font-size: 10px; font-weight: 600; overflow-wrap: anywhere; }
+    .driver-ring-label { color: var(--text-muted); font-size: 9px; margin-top: 3px; }
+    .bar-chart { display: flex; align-items: end; justify-content: space-around; gap: 12px; height: 136px; padding: 8px 2px 0; border-bottom: 1px solid var(--border); }
+    .bar-group { display: flex; align-items: end; justify-content: center; gap: 3px; height: 100%; flex: 1; }
+    .bar { width: min(12px, 22%); min-height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
+    .bar.cyan { background: var(--info); }
+    .bar.amber { background: var(--warning); }
+    .bar-labels { display: flex; justify-content: space-around; color: var(--text-muted); font-size: 9px; padding-top: 7px; }
+    .dashboard-secondary-row { grid-template-columns: 1fr 1fr; }
+    .live-map-status { position: absolute; z-index: 500; left: 12px; bottom: 12px; padding: 6px 9px; border-radius: 99px; background: rgba(15,23,34,.9); color: #d3deeb; font-size: 10px; }
+    .live-map-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .live-clock { color: var(--text-muted); font-size: 11px; white-space: nowrap; padding: 0 4px; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #151e2c; color: #e5edf6; }
+    .leaflet-control-layers, .leaflet-bar a { background: #151e2c !important; color: #e5edf6 !important; border-color: #344256 !important; }
+    .leaflet-control-attribution { background: rgba(15,23,34,.75) !important; color: #8192a8 !important; }
+    .leaflet-control-attribution a { color: #38bdf8 !important; }
+    .leaflet-control-zoom-in, .leaflet-control-zoom-out { color: #e5edf6 !important; }
+    #view-gps .card-body { color: var(--text-main); }
+    #view-gps #gpsMapPlaceholder { color: var(--text-muted) !important; background: #101925 !important; }
+    #driverPortal { background: var(--bg-card); border-color: var(--border); }
+    #driverPortalTitle { border-left-color: var(--accent); background: var(--bg-sidebar-hover); color: var(--text-main); }
+    #driverPortal > p, #driverPortal .driver-fuel-section > p { color: var(--text-muted); }
+    #driverPortal .form-group > label, #driverPortal .driver-fuel-section h2 { color: var(--accent); }
+    #driverPortal input, #driverPortal select { color: var(--text-main); background: #0f1722; border-color: var(--border); }
+    #driverPortal > div { background: #101925 !important; border-color: var(--border) !important; }
+    #driverPortal > div strong { color: var(--text-main) !important; }
+    #driverPortal > div #driverGpsStatus { color: var(--text-muted) !important; }
+    @media (max-width: 1100px) {
+      .dashboard-live-row { grid-template-columns: minmax(250px, .8fr) minmax(0, 1.2fr); }
+      .dashboard-analytics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-analytics-row .dashboard-card:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { width: 72px; }
+      .sidebar .brand { padding: 14px 10px; }
+      .sidebar .brand-logo { justify-content: center; }
+      .sidebar .brand-wordmark, .sidebar .brand h1, .sidebar .brand p,
+      .sidebar .nav-label, .sidebar .nav-item span:not(.nav-icon),
+      .fleet-quick-list, .sidebar-footer { display: none; }
+      .sidebar .nav-section { padding: 12px 8px; }
+      .sidebar .nav-item { justify-content: center; padding: 12px 6px; }
+      .sidebar .nav-item .nav-icon { display: block; }
+      .topbar { padding: 16px 16px 8px; }
+      .topbar-title h2 { font-size: 18px; }
+      .live-clock { display: none; }
+      .topbar-actions { gap: 6px; }
+      .topbar-actions .btn { padding: 7px 9px; font-size: 11px; }
+      .content { padding: 14px 16px 24px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .dashboard-live-row, .dashboard-analytics-row, .dashboard-secondary-row { grid-template-columns: 1fr; }
+      .dashboard-analytics-row .dashboard-card:last-child { grid-column: auto; }
+    }
+    @media (max-width: 480px) {
+      .sidebar { width: 58px; }
+      .sidebar .brand-logo-mark { width: 34px; height: 34px; flex-basis: 34px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .topbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .topbar-actions .btn { justify-content: center; white-space: nowrap; }
+      .kpi-card { padding: 12px; }
+      .kpi-value { font-size: 21px; }
+      .map-frame { height: 250px; }
     }
 
     @media print {
@@ -1039,16 +1178,20 @@
 
     <nav class="nav-section" id="sidebarNav">
       <div class="nav-label">Fleet Operations</div>
-      <button type="button" class="nav-item active" data-view="dashboard">Executive Dashboard</button>
-      <button type="button" class="nav-item" data-view="vehicles">Vehicle Registry</button>
-      <button type="button" class="nav-item" data-view="trips">Trip Dispatch Log</button>
-      <button type="button" class="nav-item" data-view="fuel">Fuel & Odometer</button>
-      <button type="button" class="nav-item" data-view="service">Service & Compliance</button>
-      <button type="button" class="nav-item" data-view="gps">GPS & Tracking</button>
-      <button type="button" class="nav-item" data-view="reports">Reports & Export</button>
-      <button type="button" class="nav-item" data-view="accounts">Driver Accounts & Alerts</button>
+      <button type="button" class="nav-item active" data-view="dashboard"><span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span></button>
+      <button type="button" class="nav-item" data-view="vehicles"><span class="nav-icon" aria-hidden="true">▣</span><span>Vehicles</span></button>
+      <button type="button" class="nav-item" data-view="trips"><span class="nav-icon" aria-hidden="true">⌁</span><span>Routes & Trips</span></button>
+      <button type="button" class="nav-item" data-view="fuel"><span class="nav-icon" aria-hidden="true">◉</span><span>Fuel & Odometer</span></button>
+      <button type="button" class="nav-item" data-view="service"><span class="nav-icon" aria-hidden="true">◇</span><span>Service</span></button>
+      <button type="button" class="nav-item" data-view="gps"><span class="nav-icon" aria-hidden="true">◎</span><span>GPS Tracking</span></button>
+      <button type="button" class="nav-item" data-view="reports"><span class="nav-icon" aria-hidden="true">▤</span><span>Reports</span></button>
+      <button type="button" class="nav-item" data-view="accounts"><span class="nav-icon" aria-hidden="true">◌</span><span>Drivers & Alerts</span></button>
     </nav>
 
+    <div class="fleet-quick-list">
+      <div class="fleet-quick-title">Vehicles</div>
+      <div id="sidebarVehicles"></div>
+    </div>
     <div class="sidebar-footer">
       <div>System Status: <strong style="color:#4ade80;" id="storageModeLabel">Active</strong></div>
       <div style="margin-top:4px;">KML Fleet Module v2</div>
@@ -1057,7 +1200,12 @@
 
   <main class="main">
     <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="pageTitle">Fleet Overview <span style="color:var(--text-muted); font-weight:400;">| Real-time Dashboard</span></h2>
+        <p id="pageSubtitle">Live fleet operations across Port Moresby</p>
+      </div>
       <div class="topbar-actions">
+        <span class="live-clock" id="liveClock" aria-live="off"></span>
         <button type="button" class="btn btn-outline" id="btnLogout">Sign Out</button>
         <button type="button" class="btn btn-outline" id="btnOpenFuel">+ Log Fuel</button>
         <button type="button" class="btn btn-outline" id="btnOpenTrip">+ Dispatch Trip</button>
@@ -1154,21 +1302,69 @@
       <section id="view-dashboard" class="view active">
         <div class="kpi-grid" id="dashboardKpis"></div>
 
-        <div class="grid-2">
-          <div class="card">
+        <div class="dashboard-row dashboard-live-row">
+          <article class="card dashboard-card">
+            <div class="card-header">
+              <h3>Fleet Activity</h3>
+              <span class="badge badge-success">Last 7 days</span>
+            </div>
+            <div class="card-body">
+              <div id="activityChart"></div>
+              <div class="mini-metrics">
+                <div class="mini-metric"><strong id="activityTripsMetric">0</strong><span>Trips this week</span></div>
+                <div class="mini-metric"><strong id="activityDistanceMetric">0 km</strong><span>Distance logged</span></div>
+              </div>
+            </div>
+          </article>
+          <article class="card dashboard-card">
+            <div class="card-header">
+              <h3>Live Fleet Map</h3>
+              <span class="badge badge-info" id="dashboardGpsBadge">Waiting for GPS</span>
+            </div>
+            <div class="card-body">
+              <div class="map-frame">
+                <div id="dashboardMap" role="application" aria-label="Live vehicle locations in Port Moresby"></div>
+                <div class="map-detail"><div class="map-detail-label">Selected vehicle</div><strong id="mapVehiclePlate">Awaiting GPS</strong><span id="mapVehicleSpeed">No live signal yet</span></div>
+                <div class="live-map-status" id="dashboardMapStatus">Connecting to live locations</div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-row dashboard-analytics-row">
+          <article class="card dashboard-card">
+            <div class="card-header"><h3>Active vs Available</h3></div>
+            <div class="card-body">
+              <div class="chart-meta"><span class="chart-legend"><i class="legend-dot"></i>In use</span><span class="chart-legend"><i class="legend-dot cyan"></i>Available</span></div>
+              <div id="statusChart"></div>
+            </div>
+          </article>
+          <article class="card dashboard-card">
+            <div class="card-header"><h3>Fleet Performance</h3><span class="badge badge-neutral">Weekly totals</span></div>
+            <div class="card-body">
+              <div class="chart-meta"><span class="chart-legend"><i class="legend-dot"></i>Distance</span><span class="chart-legend"><i class="legend-dot cyan"></i>Fuel</span><span class="chart-legend"><i class="legend-dot" style="background:var(--warning);"></i>Spend</span></div>
+              <div id="performanceChart"></div>
+              <div class="chart-footnote">Each series is scaled independently; hover bars for actual values.</div>
+            </div>
+          </article>
+          <article class="card dashboard-card">
+            <div class="card-header"><h3>Driver Efficiency</h3><span class="badge badge-neutral">Trip completion</span></div>
+            <div class="card-body"><div class="driver-rings" id="driverEfficiency"></div></div>
+          </article>
+        </div>
+
+        <div class="dashboard-row dashboard-secondary-row">
+          <article class="card dashboard-card">
             <div class="card-header">
               <h3>Department Fleet Allocation</h3>
               <span class="badge badge-info" id="deptCountBadge">0 Departments</span>
             </div>
             <div class="card-body" id="deptBreakdown"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Maintenance & Expiry Alerts</h3>
-            </div>
+          </article>
+          <article class="card dashboard-card">
+            <div class="card-header"><h3>Maintenance & Expiry Alerts</h3></div>
             <div class="card-body" id="fleetAlertsList"></div>
-          </div>
+          </article>
         </div>
 
         <div class="card">
@@ -1179,15 +1375,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>Trip ID</th>
-                  <th>Vehicle</th>
-                  <th>Driver / Staff</th>
-                  <th>Department</th>
-                  <th>Destination</th>
-                  <th>Start Km</th>
-                  <th>Status</th>
-                </tr>
+                <tr><th>Trip ID</th><th>Vehicle</th><th>Driver / Staff</th><th>Department</th><th>Destination</th><th>Start Km</th><th>Status</th></tr>
               </thead>
               <tbody id="dashRecentTrips"></tbody>
             </table>
@@ -1843,7 +2031,7 @@
       let currentUserRole = '';
 
       const VIEW_META = {
-        dashboard: { title: 'Executive Fleet Dashboard', sub: 'Real-time vehicle availability, department allocation, fuel spend, and maintenance alerts' },
+        dashboard: { title: 'Fleet Overview | Real-time Dashboard', sub: 'Live fleet operations across Port Moresby' },
         vehicles: { title: 'Vehicle Registry', sub: 'Manage Kwik Moni Limited vehicles, department assignments, drivers, and odometers' },
         trips: { title: 'Trip Dispatch Log', sub: 'Dispatch vehicles to KML staff and record return odometer readings' },
         fuel: { title: 'Fuel & Odometer Log', sub: 'Track fuel consumption, PGK spend, and service station vouchers' },
@@ -1860,6 +2048,10 @@
         document.querySelectorAll('.view').forEach(function (sec) {
           sec.classList.toggle('active', sec.id === 'view-' + viewId);
         });
+        const meta = VIEW_META[viewId] || { title: 'Fleet Overview', sub: 'Kwik Moni Limited fleet operations' };
+        document.getElementById('pageTitle').textContent = meta.title;
+        document.getElementById('pageSubtitle').textContent = meta.sub;
+        window.dispatchEvent(new Event('fleet-view-changed'));
       }
 
       function escapeHTML(value) {
@@ -1880,34 +2072,175 @@
         return '<span class="badge ' + (map[status] || 'badge-neutral') + '">' + status + '</span>';
       }
 
+      function tripDistance(trip) {
+        const start = Number(trip.startKm);
+        const end = Number(trip.endKm);
+        return Number.isFinite(start) && Number.isFinite(end) && end > start ? end - start : 0;
+      }
+
+      function localDateKey(date) {
+        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+      }
+
+      function renderDashboardCharts() {
+        const today = new Date();
+        const activityDays = Array.from({ length: 7 }, function (_, index) {
+          const date = new Date(today);
+          date.setDate(today.getDate() - (6 - index));
+          const key = localDateKey(date);
+          return {
+            key: key,
+            label: date.toLocaleDateString(undefined, { weekday: 'short' }),
+            trips: state.trips.filter(function (trip) { return trip.date === key; }).length,
+            distance: state.trips.filter(function (trip) { return trip.date === key; }).reduce(function (sum, trip) { return sum + tripDistance(trip); }, 0)
+          };
+        });
+        const maxTrips = Math.max(1, ...activityDays.map(function (day) { return day.trips; }));
+        const points = activityDays.map(function (day, index) {
+          return { x: 16 + index * 44, y: 112 - (day.trips / maxTrips) * 78 };
+        });
+        const linePath = points.map(function (point, index) {
+          return (index ? 'L' : 'M') + point.x + ',' + point.y;
+        }).join(' ');
+        const areaPath = linePath + ' L' + points[points.length - 1].x + ',120 L' + points[0].x + ',120 Z';
+        document.getElementById('activityChart').innerHTML =
+          '<svg class="chart-svg" viewBox="0 0 296 148" role="img" aria-label="Fleet trip activity for the last seven days">' +
+            '<defs><linearGradient id="fleetAreaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs>' +
+            '<path class="chart-gridline" d="M12 34H286 M12 72H286 M12 110H286"/>' +
+            '<path class="chart-fill" d="' + areaPath + '" transform="translate(0 0) scale(.99 1)"/>' +
+            '<path class="chart-line" d="' + linePath + '"/>' +
+            points.map(function (point, index) { return '<circle cx="' + point.x + '" cy="' + point.y + '" r="3" fill="#34d399"><title>' + activityDays[index].trips + ' trip(s)</title></circle>'; }).join('') +
+            activityDays.map(function (day, index) { return '<text class="chart-label" x="' + points[index].x + '" y="140" text-anchor="middle">' + day.label + '</text>'; }).join('') +
+          '</svg>';
+
+        const active = state.vehicles.filter(function (vehicle) { return vehicle.status === 'In Use'; }).length;
+        const available = state.vehicles.filter(function (vehicle) { return vehicle.status === 'Available'; }).length;
+        const total = Math.max(1, state.vehicles.length);
+        const activePct = Math.round((active / total) * 100);
+        const availablePct = Math.round((available / total) * 100);
+        document.getElementById('statusChart').innerHTML =
+          '<div class="status-mix">' +
+            '<div class="status-mix-row"><div><span>In use</span><strong>' + active + '</strong></div><div class="status-mix-track"><span style="width:' + activePct + '%"></span></div></div>' +
+            '<div class="status-mix-row"><div><span>Available</span><strong>' + available + '</strong></div><div class="status-mix-track cyan"><span style="width:' + availablePct + '%"></span></div></div>' +
+            '<div class="status-mix-row"><div><span>Maintenance / grounded</span><strong>' + state.vehicles.filter(function (vehicle) { return vehicle.status === 'Maintenance' || vehicle.status === 'Grounded'; }).length + '</strong></div><div class="status-mix-track amber"><span style="width:' + Math.round((state.vehicles.filter(function (vehicle) { return vehicle.status === 'Maintenance' || vehicle.status === 'Grounded'; }).length / total) * 100) + '%"></span></div></div>' +
+          '</div>';
+
+        const weekly = Array.from({ length: 4 }, function (_, index) {
+          const weekStart = new Date(today);
+          weekStart.setHours(0, 0, 0, 0);
+          weekStart.setDate(today.getDate() - (3 - index) * 7 - 6);
+          const startKey = localDateKey(weekStart);
+          const weekEnd = new Date(weekStart);
+          weekEnd.setDate(weekStart.getDate() + 7);
+          const endKey = localDateKey(weekEnd);
+          const trips = state.trips.filter(function (trip) { return trip.date >= startKey && trip.date < endKey; });
+          const fuel = state.fuel.filter(function (entry) { return entry.date >= startKey && entry.date < endKey; });
+          return {
+            label: weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+            distance: trips.reduce(function (sum, trip) { return sum + tripDistance(trip); }, 0),
+            liters: fuel.reduce(function (sum, entry) { return sum + Number(entry.liters || 0); }, 0),
+            spend: fuel.reduce(function (sum, entry) { return sum + Number(entry.cost || 0); }, 0)
+          };
+        });
+        const maxDistance = Math.max(1, ...weekly.map(function (week) { return week.distance; }));
+        const maxLiters = Math.max(1, ...weekly.map(function (week) { return week.liters; }));
+        const maxSpend = Math.max(1, ...weekly.map(function (week) { return week.spend; }));
+        document.getElementById('performanceChart').innerHTML =
+          '<div class="bar-chart" role="img" aria-label="Weekly distance, fuel usage, and fuel spend">' +
+            weekly.map(function (week) {
+              return '<div class="bar-group">' +
+                '<span class="bar" style="height:' + Math.max(3, week.distance / maxDistance * 100) + '%"><title>' + Math.round(week.distance).toLocaleString() + ' km</title></span>' +
+                '<span class="bar cyan" style="height:' + Math.max(3, week.liters / maxLiters * 100) + '%"><title>' + week.liters.toFixed(1) + ' L</title></span>' +
+                '<span class="bar amber" style="height:' + Math.max(3, week.spend / maxSpend * 100) + '%"><title>K ' + week.spend.toFixed(2) + '</title></span>' +
+              '</div>';
+            }).join('') +
+          '</div><div class="bar-labels">' + weekly.map(function (week) { return '<span>' + week.label + '</span>'; }).join('') + '</div>';
+
+        const drivers = {};
+        state.vehicles.forEach(function (vehicle) {
+          const name = String(vehicle.driver || '').split(' (')[0].trim();
+          if (name && !drivers[name]) drivers[name] = { total: 0, completed: 0 };
+        });
+        state.trips.forEach(function (trip) {
+          const name = String(trip.driver || '').split(' (')[0].trim();
+          if (!name) return;
+          if (!drivers[name]) drivers[name] = { total: 0, completed: 0 };
+          drivers[name].total += 1;
+          if (trip.status === 'Completed') drivers[name].completed += 1;
+        });
+        const topDrivers = Object.entries(drivers).sort(function (a, b) {
+          const aPct = a[1].total ? a[1].completed / a[1].total : -1;
+          const bPct = b[1].total ? b[1].completed / b[1].total : -1;
+          return bPct - aPct || b[1].total - a[1].total;
+        }).slice(0, 3);
+        document.getElementById('driverEfficiency').innerHTML = topDrivers.length
+          ? topDrivers.map(function (entry) {
+              const stats = entry[1];
+              const pct = stats.total ? Math.round((stats.completed / stats.total) * 100) : null;
+              return '<div><div class="driver-ring" style="--ring-progress:' + (pct === null ? 0 : pct) + '%"><strong>' + (pct === null ? '—' : pct + '%') + '</strong></div>' +
+                '<div class="driver-name" title="' + escapeHTML(entry[0]) + '">' + escapeHTML(entry[0]) + '</div>' +
+                '<div class="driver-ring-label">' + (stats.total ? stats.completed + ' / ' + stats.total + ' trips' : 'No trip data') + '</div></div>';
+            }).join('')
+          : '<div class="chart-empty">Add driver assignments to see completion rates.</div>';
+        document.getElementById('activityTripsMetric').textContent = activityDays.reduce(function (sum, day) { return sum + day.trips; }, 0);
+        document.getElementById('activityDistanceMetric').textContent = Math.round(activityDays.reduce(function (sum, day) { return sum + day.distance; }, 0)).toLocaleString() + ' km';
+      }
+
       function renderDashboard() {
         const total = state.vehicles.length;
         const available = state.vehicles.filter(function (v) { return v.status === 'Available'; }).length;
         const inUse = state.vehicles.filter(function (v) { return v.status === 'In Use'; }).length;
-        const maint = state.vehicles.filter(function (v) { return v.status === 'Maintenance' || v.status === 'Grounded'; }).length;
-        const totalFuelCost = state.fuel.reduce(function (sum, f) { return sum + Number(f.cost || 0); }, 0);
+        const totalDistance = state.trips.reduce(function (sum, trip) { return sum + tripDistance(trip); }, 0);
+        const totalFuelLiters = state.fuel.reduce(function (sum, entry) { return sum + Number(entry.liters || 0); }, 0);
+        const todayKey = localDateKey(new Date());
+        const expiryLimit = new Date();
+        expiryLimit.setDate(expiryLimit.getDate() + 30);
+        const expiryLimitKey = localDateKey(expiryLimit);
+        const alertSummary = state.vehicles.reduce(function (counts, vehicle) {
+          const serviceOverdue = Number(vehicle.odo) >= Number(vehicle.nextService);
+          if (serviceOverdue) {
+            counts.open += 1;
+            counts.critical += 1;
+          } else if (Number(vehicle.nextService) - Number(vehicle.odo) <= 1000) {
+            counts.open += 1;
+          }
+          if (vehicle.status === 'Maintenance' || vehicle.status === 'Grounded') {
+            counts.open += 1;
+            if (vehicle.status === 'Grounded') counts.critical += 1;
+          }
+          if (vehicle.expiry && vehicle.expiry <= expiryLimitKey) {
+            counts.open += 1;
+            if (vehicle.expiry < todayKey) counts.critical += 1;
+          }
+          return counts;
+        }, { open: 0, critical: 0 });
 
         document.getElementById('dashboardKpis').innerHTML =
           '<div class="kpi-card">' +
-            '<div class="kpi-label">Total Fleet Vehicles</div>' +
-            '<div class="kpi-value">' + total + '</div>' +
-            '<div class="kpi-sub">' + available + ' available for dispatch</div>' +
+            '<div class="kpi-label">Active Fleet</div>' +
+            '<div class="kpi-value">' + inUse + '</div>' +
+            '<div class="kpi-sub">' + available + ' available · ' + total + ' vehicles total</div>' +
           '</div>' +
           '<div class="kpi-card">' +
-            '<div class="kpi-label">Vehicles In Transit</div>' +
-            '<div class="kpi-value" style="color:var(--info);">' + inUse + '</div>' +
-            '<div class="kpi-sub">Active field trips</div>' +
+            '<div class="kpi-label">Total Distance</div>' +
+            '<div class="kpi-value">' + Math.round(totalDistance).toLocaleString() + ' km</div>' +
+            '<div class="kpi-sub">From completed trip odometers</div>' +
           '</div>' +
           '<div class="kpi-card">' +
-            '<div class="kpi-label">In Maintenance / Grounded</div>' +
-            '<div class="kpi-value" style="color:var(--warning);">' + maint + '</div>' +
-            '<div class="kpi-sub">Workshop or pending service</div>' +
-          '</div>' +
-          '<div class="kpi-card">' +
-            '<div class="kpi-label">Logged Fuel Spend</div>' +
-            '<div class="kpi-value">K ' + totalFuelCost.toFixed(2) + '</div>' +
+            '<div class="kpi-label">Fuel Usage</div>' +
+            '<div class="kpi-value">' + Math.round(totalFuelLiters).toLocaleString() + ' L</div>' +
             '<div class="kpi-sub">' + state.fuel.length + ' refill records</div>' +
+          '</div>' +
+          '<div class="kpi-card">' +
+            '<div class="kpi-label">Open Alerts</div>' +
+            '<div class="kpi-value">' + alertSummary.open + '</div>' +
+            '<div class="kpi-sub"><span style="color:var(--danger);">' + alertSummary.critical + ' critical</span> · service / workshop</div>' +
           '</div>';
+        document.getElementById('sidebarVehicles').innerHTML = state.vehicles.slice(0, 4).map(function (vehicle) {
+          const inUse = vehicle.status === 'In Use';
+          return '<div class="fleet-quick-row" data-vehicle-plate="' + escapeHTML(vehicle.plate) + '" data-vehicle-status="' + escapeHTML(vehicle.status) + '"><span class="fleet-status-dot ' + (inUse ? '' : 'idle') + '"></span><span class="fleet-quick-copy"><strong>' + escapeHTML(vehicle.plate) + '</strong><span>' + escapeHTML(vehicle.model) + '</span></span><span class="fleet-quick-status">' + (inUse ? 'Active' : 'Idle') + '</span></div>';
+        }).join('') || '<div class="fleet-quick-row" style="color:var(--text-muted);">No vehicles yet</div>';
+        renderDashboardCharts();
 
         const deptCounts = {};
         state.vehicles.forEach(function (v) {
@@ -1940,6 +2273,11 @@
           if (v.status === 'Maintenance' || v.status === 'Grounded') {
             alerts.push('<div style="padding:10px 12px; background:var(--info-bg); border-radius:8px; margin-bottom:10px; font-size:13px;">' +
               '<strong>Workshop Status:</strong> ' + v.plate + ' is currently marked <strong>' + v.status + '</strong></div>');
+          }
+          if (v.expiry && v.expiry <= expiryLimitKey) {
+            const expired = v.expiry < todayKey;
+            alerts.push('<div style="padding:10px 12px; background:' + (expired ? 'var(--danger-bg)' : 'var(--warning-bg)') + '; border-radius:8px; margin-bottom:10px; font-size:13px;">' +
+              '<strong>' + (expired ? 'Registration / insurance expired:' : 'Registration / insurance due soon:') + '</strong> ' + escapeHTML(v.plate) + ' — ' + escapeHTML(v.expiry) + '</div>');
           }
         });
         document.getElementById('fleetAlertsList').innerHTML = alerts.length
@@ -2326,6 +2664,7 @@
 
         document.body.classList.remove('logged-out');
         document.body.classList.toggle('driver-mode', !isManager);
+        window.dispatchEvent(new Event('fleet-view-changed'));
 
         if (!isManager) {
           const tripDateEl = document.getElementById('driverTripDate');
@@ -2903,8 +3242,10 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
   </script>
 <script>
   let gpsWatchId = null;
-  let fleetMap = null;
-  let fleetMarkers = {};
+  const fleetMaps = {};
+  const fleetMarkers = {};
+  const fleetRoutes = {};
+  const fleetMapFitted = {};
 
   function toggleDriverGps() {
     const btn = document.getElementById('toggleGpsBtn');
@@ -2962,62 +3303,194 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
   }
 
   async function refreshLiveFleetMap() {
-    const container = document.getElementById('gpsMapPlaceholder');
-    if (!container || typeof db === 'undefined' || typeof L === 'undefined') return;
-
-    if (!fleetMap) {
-      container.innerHTML = '';
-      container.style.height = '420px';
-      container.style.display = 'block';
-      container.style.padding = '0';
-      fleetMap = L.map('gpsMapPlaceholder').setView([-9.4438, 147.1803], 12);
-      const googleBase = ['https:/', '{s}.google.com', 'vt'].join('/');
-      const streetLayer = L.tileLayer(googleBase + '/lyrs=m&x={x}&y={y}&z={z}', {
-        maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        attribution: '&copy; Google Maps'
-      });
-
-      const satelliteHybrid = L.tileLayer(googleBase + '/lyrs=y&x={x}&y={y}&z={z}', {
-        maxZoom: 20,
-        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-        attribution: '&copy; Google Maps'
-      });
-
-      satelliteHybrid.addTo(fleetMap);
-
-      L.control.layers({
-        'Satellite + Roads': satelliteHybrid,
-        'Street Map': streetLayer
-      }).addTo(fleetMap);
-
+    const dashboardStatus = document.getElementById('dashboardMapStatus');
+    const dashboardBadge = document.getElementById('dashboardGpsBadge');
+    if (typeof db === 'undefined' || typeof L === 'undefined') {
+      if (dashboardStatus) dashboardStatus.textContent = 'Live map requires a Supabase connection';
+      if (dashboardBadge) dashboardBadge.textContent = 'GPS unavailable';
+      return;
     }
 
-    setTimeout(() => fleetMap.invalidateSize(), 200);
+    function ensureMap(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container || !container.getBoundingClientRect().width) return null;
+      if (containerId === 'gpsMapPlaceholder') {
+        container.style.height = '420px';
+        container.style.display = 'block';
+        container.style.padding = '0';
+      }
+      if (!fleetMaps[containerId]) {
+        const map = L.map(containerId, { zoomControl: true }).setView([-9.4438, 147.1803], 12);
+        const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+        });
+        darkTiles.addTo(map);
+        if (containerId === 'gpsMapPlaceholder') {
+          const lightTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+          });
+          L.control.layers({ 'Dark map': darkTiles, 'Street map': lightTiles }).addTo(map);
+        }
+        fleetMaps[containerId] = map;
+        fleetMarkers[containerId] = {};
+        fleetRoutes[containerId] = {};
+        fleetMapFitted[containerId] = false;
+      }
+      setTimeout(function () { fleetMaps[containerId].invalidateSize(); }, 100);
+      return fleetMaps[containerId];
+    }
 
-    const { data } = await db.from('vehicle_locations').select('*');
-    if (!data) return;
-      const gpsBadge = document.getElementById('gpsLiveStatusBadge');
-  if (gpsBadge) {
-    gpsBadge.textContent = data.length > 0 ? `● ${data.length} Vehicle${data.length > 1 ? 's' : ''} Live` : '● Live GPS Ready';
-  }
+    const mapTargets = [
+      { id: 'dashboardMap', map: ensureMap('dashboardMap') },
+      { id: 'gpsMapPlaceholder', map: ensureMap('gpsMapPlaceholder') }
+    ].filter(function (target) { return target.map; });
+    if (!mapTargets.length) return;
 
+    const { data, error } = await db.from('vehicle_locations').select('*').order('updated_at', { ascending: false });
+    if (error) {
+      if (dashboardStatus) dashboardStatus.textContent = 'Unable to load live locations';
+      if (dashboardBadge) dashboardBadge.textContent = 'GPS connection error';
+      console.error('Unable to load live vehicle locations:', error.message);
+      return;
+    }
+    const locations = (data || []).filter(function (vehicle) {
+      return Number.isFinite(Number(vehicle.latitude)) && Number.isFinite(Number(vehicle.longitude));
+    });
+    const latestByPlate = new Map();
+    const tracksByPlate = new Map();
+    locations.forEach(function (vehicle) {
+      const plate = String(vehicle.vehicle_plate || 'Vehicle');
+      if (!latestByPlate.has(plate)) latestByPlate.set(plate, vehicle);
+      if (!tracksByPlate.has(plate)) tracksByPlate.set(plate, []);
+      tracksByPlate.get(plate).push(vehicle);
+    });
+    tracksByPlate.forEach(function (track) {
+      track.sort(function (a, b) { return new Date(a.updated_at || 0) - new Date(b.updated_at || 0); });
+    });
+    const liveVehicles = Array.from(latestByPlate.values());
+    const gpsBadge = document.getElementById('gpsLiveStatusBadge');
+    if (gpsBadge) gpsBadge.textContent = liveVehicles.length ? `● ${liveVehicles.length} Vehicle${liveVehicles.length > 1 ? 's' : ''} Live` : '● Live GPS Ready';
+    if (dashboardBadge) dashboardBadge.textContent = liveVehicles.length ? `${liveVehicles.length} vehicle${liveVehicles.length === 1 ? '' : 's'} live` : 'No live vehicles';
+    if (dashboardStatus) dashboardStatus.textContent = liveVehicles.length ? 'Live GPS positions' : 'No vehicle locations have been reported';
 
-    data.forEach((v) => {
-      const timeStr = new Date(v.updated_at).toLocaleTimeString();
-      const popup = `<b>${v.vehicle_plate}</b><br>Driver: ${v.driver_name || 'N/A'}<br>Speed: ${v.speed} km/h<br>Updated: ${timeStr}`;
-      if (fleetMarkers[v.vehicle_plate]) {
-        fleetMarkers[v.vehicle_plate].setLatLng([v.latitude, v.longitude]).setPopupContent(popup);
-      } else {
-        fleetMarkers[v.vehicle_plate] = L.marker([v.latitude, v.longitude]).addTo(fleetMap).bindPopup(popup);
+    const escapeMapText = function (value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+      });
+    };
+    liveVehicles.forEach(function (vehicle, index) {
+      const plate = String(vehicle.vehicle_plate || 'Vehicle');
+      const driver = String(vehicle.driver_name || 'Driver not assigned');
+      const speed = Number(vehicle.speed) || 0;
+      const latLng = [Number(vehicle.latitude), Number(vehicle.longitude)];
+      const updated = vehicle.updated_at ? new Date(vehicle.updated_at).toLocaleTimeString() : 'Unknown';
+      const popup = '<strong>' + escapeMapText(plate) + '</strong><br>' +
+        escapeMapText(driver) + '<br>' + speed + ' km/h<br><small>Updated ' + escapeMapText(updated) + '</small>';
+
+      mapTargets.forEach(function (target) {
+        const map = target.map;
+        const markers = fleetMarkers[target.id];
+        const marker = markers[plate];
+        const label = index === 0 ? plate : 'V' + String(index + 1).padStart(2, '0');
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="vehicle-map-marker">' + escapeMapText(label) + '</div>',
+          iconSize: [31, 31],
+          iconAnchor: [15, 15]
+        });
+        if (marker) {
+          marker.setLatLng(latLng).setPopupContent(popup).setIcon(icon);
+          marker.vehicleLocation = vehicle;
+          marker.off('click').on('click', function () {
+            const current = this.vehicleLocation;
+            document.getElementById('mapVehiclePlate').textContent = current.vehicle_plate || 'Vehicle';
+            document.getElementById('mapVehicleSpeed').textContent = (Number(current.speed) || 0) + ' km/h · ' + (current.driver_name || 'Driver');
+          });
+        } else {
+          markers[plate] = L.marker(latLng, { icon: icon }).addTo(map).bindPopup(popup);
+          markers[plate].vehicleLocation = vehicle;
+          markers[plate].on('click', function () {
+            const current = this.vehicleLocation;
+            document.getElementById('mapVehiclePlate').textContent = current.vehicle_plate || 'Vehicle';
+            document.getElementById('mapVehicleSpeed').textContent = (Number(current.speed) || 0) + ' km/h · ' + (current.driver_name || 'Driver');
+          });
+        }
+      });
+    });
+
+    document.querySelectorAll('.fleet-quick-row[data-vehicle-plate]').forEach(function (row) {
+      const live = latestByPlate.get(row.dataset.vehiclePlate);
+      const status = row.querySelector('.fleet-quick-status');
+      if (status) status.textContent = live ? (Number(live.speed) || 0) + ' km/h' : '-- km/h';
+    });
+
+    const selected = liveVehicles[0];
+    if (selected) {
+      document.getElementById('mapVehiclePlate').textContent = selected.vehicle_plate || 'Vehicle';
+      document.getElementById('mapVehicleSpeed').textContent = (Number(selected.speed) || 0) + ' km/h · ' + (selected.driver_name || 'Driver');
+    } else {
+      document.getElementById('mapVehiclePlate').textContent = 'Awaiting GPS';
+      document.getElementById('mapVehicleSpeed').textContent = 'No live signal yet';
+    }
+    mapTargets.forEach(function (target) {
+      const currentPlates = new Set(liveVehicles.map(function (vehicle) { return String(vehicle.vehicle_plate || 'Vehicle'); }));
+      Object.keys(fleetMarkers[target.id]).forEach(function (plate) {
+        if (!currentPlates.has(plate)) {
+          target.map.removeLayer(fleetMarkers[target.id][plate]);
+          delete fleetMarkers[target.id][plate];
+        }
+      });
+      const trackPlates = new Set(tracksByPlate.keys());
+      Object.keys(fleetRoutes[target.id]).forEach(function (plate) {
+        if (!trackPlates.has(plate) || tracksByPlate.get(plate).length < 2) {
+          target.map.removeLayer(fleetRoutes[target.id][plate]);
+          delete fleetRoutes[target.id][plate];
+        }
+      });
+      tracksByPlate.forEach(function (track, plate) {
+        if (track.length < 2) return;
+        const path = track.map(function (vehicle) { return [Number(vehicle.latitude), Number(vehicle.longitude)]; });
+        const route = fleetRoutes[target.id][plate];
+        if (route) route.setLatLngs(path);
+        else fleetRoutes[target.id][plate] = L.polyline(path, {
+          color: Array.from(tracksByPlate.keys()).indexOf(plate) % 2 ? '#38bdf8' : '#34d399',
+          weight: 3,
+          opacity: 0.8
+        }).addTo(target.map);
+      });
+      if (liveVehicles.length && !fleetMapFitted[target.id]) {
+        if (liveVehicles.length === 1) target.map.setView([liveVehicles[0].latitude, liveVehicles[0].longitude], 13);
+        else {
+          const bounds = L.latLngBounds(liveVehicles.map(function (vehicle) { return [vehicle.latitude, vehicle.longitude]; }));
+          target.map.fitBounds(bounds.pad(0.18), { maxZoom: 14 });
+        }
+        fleetMapFitted[target.id] = true;
       }
     });
   }
 
   setInterval(refreshLiveFleetMap, 10000);
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-view="gps"]')) refreshLiveFleetMap();
+    if (e.target.closest('[data-view="gps"], [data-view="dashboard"]')) refreshLiveFleetMap();
   });
+  window.addEventListener('fleet-view-changed', refreshLiveFleetMap);
+  function updatePortMoresbyClock() {
+    const clock = document.getElementById('liveClock');
+    if (clock) {
+      clock.textContent = new Intl.DateTimeFormat('en-PG', {
+        timeZone: 'Pacific/Port_Moresby',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      }).format(new Date()) + ' · Port Moresby';
+    }
+  }
+  updatePortMoresbyClock();
+  setInterval(updatePortMoresbyClock, 1000);
 </script>
 </body>
 </html>
