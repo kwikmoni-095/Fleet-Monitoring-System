@@ -1591,7 +1591,8 @@
         <div class="card">
           <div class="card-header">
             <h3>Driver Submission Alerts</h3>
-            <button type="button" class="btn btn-outline btn-sm" id="btnClearAlerts">Clear Alerts</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnClearAlerts" onclick="clearDriverAlerts()">Clear Alerts</button>
+
           </div>
           <div class="card-body" id="driverAlertsList"></div>
         </div>
@@ -3496,6 +3497,29 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
   }
   updatePortMoresbyClock();
   setInterval(updatePortMoresbyClock, 1000);
+      async function clearDriverAlerts() {
+      document.querySelectorAll('#driverAlertsList').forEach(el => {
+        el.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">No new driver submission alerts.</p>';
+      });
+
+      if (typeof state !== 'undefined' && Array.isArray(state.alerts)) {
+        state.alerts = [];
+        if (typeof saveState === 'function') saveState();
+      }
+      Object.keys(localStorage).forEach(key => {
+        if (key.toLowerCase().includes('alert')) {
+          localStorage.removeItem(key);
+        }
+      });
+
+      try {
+        const sb = window.supabaseClient || window.sb || (typeof supabase !== 'undefined' ? supabase : null);
+        if (sb && sb.from) {
+          await sb.from('driver_alerts').delete().neq('id', 0);
+        }
+      } catch (e) {}
+    }
+
 </script>
 </body>
 </html>
