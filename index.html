@@ -1038,13 +1038,13 @@
     .mini-metrics { display: flex; gap: 18px; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 10px; }
     .mini-metric strong { display: block; color: var(--text-main); font-size: 16px; }
     .mini-metric span { color: var(--text-muted); font-size: 10px; }
-    .map-frame { position: relative; height: 300px; overflow: hidden; border-radius: 8px; background: #0c1520; }
-    #dashboardMap { height: 100%; width: 100%; background: #0c1520; }
-    .map-detail { position: absolute; z-index: 500; top: 12px; right: 12px; width: 165px; padding: 11px 12px; background: rgba(15, 23, 34, .94); border: 1px solid #344256; border-radius: 9px; box-shadow: 0 8px 20px rgba(0,0,0,.25); pointer-events: none; }
+    .map-frame { position: relative; height: 300px; overflow: hidden; border-radius: 8px; background: #eef3f7; }
+    #dashboardMap { height: 100%; width: 100%; background: #eef3f7; }
+    .map-detail { position: absolute; z-index: 500; top: 12px; right: 12px; width: 165px; padding: 11px 12px; background: rgba(255, 255, 255, .96); border: 1px solid #d5dee8; border-radius: 9px; box-shadow: 0 8px 20px rgba(15,23,42,.18); pointer-events: none; }
     .map-detail-label { color: var(--text-muted); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; }
-    .map-detail strong { display: block; margin: 5px 0 2px; font-size: 15px; }
-    .map-detail span { color: var(--accent); font-size: 11px; }
-    .vehicle-map-marker { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #8cf6cf; border-radius: 50%; background: rgba(16, 185, 129, .23); color: #d1fae5; box-shadow: 0 0 14px rgba(16,185,129,.8); font-size: 8px; font-weight: 800; }
+    .map-detail strong { display: block; margin: 5px 0 2px; color: #1f2937; font-size: 15px; }
+    .map-detail span { color: #8a6114; font-size: 11px; }
+    .vehicle-map-marker { display: grid; place-items: center; width: 31px; height: 31px; border: 2px solid #ffffff; border-radius: 50%; background: #087f5b; color: #ffffff; box-shadow: 0 2px 8px rgba(15,23,42,.55); font-size: 8px; font-weight: 800; }
     .driver-rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: center; }
     .driver-ring { width: 64px; height: 64px; display: grid; place-items: center; margin: 2px auto 8px; border-radius: 50%; background: conic-gradient(var(--accent) var(--ring-progress), #293649 0); position: relative; }
     .driver-ring::before { content: ""; position: absolute; inset: 5px; background: var(--bg-card); border-radius: 50%; }
@@ -1058,16 +1058,16 @@
     .bar.amber { background: var(--warning); }
     .bar-labels { display: flex; justify-content: space-around; color: var(--text-muted); font-size: 9px; padding-top: 7px; }
     .dashboard-secondary-row { grid-template-columns: 1fr 1fr; }
-    .live-map-status { position: absolute; z-index: 500; left: 12px; bottom: 12px; padding: 6px 9px; border-radius: 99px; background: rgba(15,23,34,.9); color: #d3deeb; font-size: 10px; }
-    .live-map-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .live-map-status { position: absolute; z-index: 500; left: 12px; bottom: 12px; padding: 6px 9px; border-radius: 99px; background: rgba(255,255,255,.94); color: #334155; border: 1px solid #d5dee8; font-size: 10px; box-shadow: 0 2px 8px rgba(15,23,42,.12); }
+    .live-map-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 6px rgba(22,163,74,.5); }
     .live-clock { color: var(--text-muted); font-size: 11px; white-space: nowrap; padding: 0 4px; }
-    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #151e2c; color: #e5edf6; }
-    .leaflet-control-layers, .leaflet-bar a { background: #151e2c !important; color: #e5edf6 !important; border-color: #344256 !important; }
-    .leaflet-control-attribution { background: rgba(15,23,34,.75) !important; color: #8192a8 !important; }
-    .leaflet-control-attribution a { color: #38bdf8 !important; }
-    .leaflet-control-zoom-in, .leaflet-control-zoom-out { color: #e5edf6 !important; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #ffffff; color: #1f2937; }
+    .leaflet-control-layers, .leaflet-bar a { background: #ffffff !important; color: #1f2937 !important; border-color: #d5dee8 !important; }
+    .leaflet-control-attribution { background: rgba(255,255,255,.88) !important; color: #475569 !important; }
+    .leaflet-control-attribution a { color: #166534 !important; }
+    .leaflet-control-zoom-in, .leaflet-control-zoom-out { color: #1f2937 !important; }
     #view-gps .card-body { color: var(--text-main); }
-    #view-gps #gpsMapPlaceholder { color: var(--text-muted) !important; background: #101925 !important; }
+    #view-gps #gpsMapPlaceholder { color: var(--text-muted) !important; background: #eef3f7 !important; }
     #driverPortal { background: var(--bg-card); border-color: var(--border); }
     #driverPortalTitle { border-left-color: var(--accent); background: var(--bg-sidebar-hover); color: var(--text-main); }
     #driverPortal > p, #driverPortal .driver-fuel-section > p { color: var(--text-muted); }
@@ -3321,18 +3321,29 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
       }
       if (!fleetMaps[containerId]) {
         const map = L.map(containerId, { zoomControl: true }).setView([-9.4438, 147.1803], 12);
-        const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        const streetTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
-          attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
         });
-        darkTiles.addTo(map);
-        if (containerId === 'gpsMapPlaceholder') {
-          const lightTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors'
-          });
-          L.control.layers({ 'Dark map': darkTiles, 'Street map': lightTiles }).addTo(map);
-        }
+        const satelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        });
+        const roadLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Labels &copy; Esri'
+        });
+        const placeLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Labels &copy; Esri'
+        });
+        const hybridTiles = L.layerGroup([satelliteTiles, roadLabels, placeLabels]);
+        hybridTiles.addTo(map);
+        L.control.layers({
+          'Satellite + labels': hybridTiles,
+          'Street map': streetTiles
+        }).addTo(map);
+        L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
         fleetMaps[containerId] = map;
         fleetMarkers[containerId] = {};
         fleetRoutes[containerId] = {};
