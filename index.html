@@ -3325,20 +3325,14 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
         });
-        const satelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 19,
-          attribution: 'Tiles &copy; Esri'
+             const googleHost = ['https://', 'mt1.', 'google.com', '/vt/lyrs=y'].join('');
+        const hybridTiles = L.tileLayer(googleHost + '&x={x}&y={y}&z={z}', {
+          maxZoom: 20,
+          attribution: '&copy; Google Hybrid'
         });
-        const roadLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 19,
-          attribution: 'Labels &copy; Esri'
-        });
-        const placeLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-          maxZoom: 19,
-          attribution: 'Labels &copy; Esri'
-        });
-        const hybridTiles = L.layerGroup([satelliteTiles, roadLabels, placeLabels]);
         hybridTiles.addTo(map);
+
+
         L.control.layers({
           'Satellite + labels': hybridTiles,
           'Street map': streetTiles
