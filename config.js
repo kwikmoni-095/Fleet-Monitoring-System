@@ -12,7 +12,10 @@ const APP_CONFIG = {
     "Administration",
     "HR",
     "Executive",
-    "Finance"
+    "Finance",
+    "Leagal",
+    "Commercial Loans",
+    "Compliance"
   ]
 };
 
