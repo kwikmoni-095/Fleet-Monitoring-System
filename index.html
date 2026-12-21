@@ -2237,7 +2237,7 @@
             '<div class="kpi-value">' + alertSummary.open + '</div>' +
             '<div class="kpi-sub"><span style="color:var(--danger);">' + alertSummary.critical + ' critical</span> · service / workshop</div>' +
           '</div>';
-        document.getElementById('sidebarVehicles').innerHTML = state.vehicles.slice(0, 4).map(function (vehicle) {
+        document.getElementById('sidebarVehicles').innerHTML = state.vehicles.filter(function (v) { return v.status === 'In Use'; }).slice(0, 4).map(function (vehicle) {
           const inUse = vehicle.status === 'In Use';
           return '<div class="fleet-quick-row" data-vehicle-plate="' + escapeHTML(vehicle.plate) + '" data-vehicle-status="' + escapeHTML(vehicle.status) + '"><span class="fleet-status-dot ' + (inUse ? '' : 'idle') + '"></span><span class="fleet-quick-copy"><strong>' + escapeHTML(vehicle.plate) + '</strong><span>' + escapeHTML(vehicle.model) + '</span></span><span class="fleet-quick-status">' + (inUse ? 'Active' : 'Idle') + '</span></div>';
         }).join('') || '<div class="fleet-quick-row" style="color:var(--text-muted);">No vehicles yet</div>';
