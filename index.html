@@ -1844,6 +1844,7 @@
       let managerAccount = { username: '', password: '', db_id: null };
       let DRIVER_ACCOUNTS = {};
       let driverAlerts = [];
+      let driverAlertsLoadError = '';
       try {
         // Remove credentials saved by older demo versions; logins now come only from Supabase.
         localStorage.removeItem('kml_fleet_manager_account_v1');
@@ -1951,6 +1952,7 @@
             provider: g.provider, identifier: g.device_identifier, notes: g.setup_notes || ''
           }));
         }
+        await loadDriverAlertsFromCloud();
         const lbl = document.getElementById('storageModeLabel');
         if (lbl) lbl.textContent = 'Cloud Live (Supabase)';
         startAutoCloudSync(syncFromSupabase);
@@ -1975,6 +1977,9 @@
           .on('postgres_changes', { event: '*', schema: 'public', table: 'trips' }, () => safeReload())
           .on('postgres_changes', { event: '*', schema: 'public', table: 'fuel_logs' }, () => safeReload())
           .on('postgres_changes', { event: '*', schema: 'public', table: 'vehicles' }, () => safeReload())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'driver_alerts' }, () => {
+            if (currentUserRole === 'manager') loadDriverAlertsFromCloud();
+          })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'staff_accounts' }, () => {
             if (typeof loadStaffAccountsFromCloud === 'function') loadStaffAccountsFromCloud();
           })
@@ -1991,43 +1996,73 @@
       let pauseSyncUntil = 0;
 
 
-      async function saveState() { pauseSyncUntil = Date.now() + 10000; 
+      async function saveState() {
+        pauseSyncUntil = Date.now() + 10000;
         if (typeof db === 'undefined') {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          refreshAll();
-          return;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            refreshAll();
+            return true;
+          } catch (error) {
+            alert('Local save error: ' + error.message);
+            return false;
+          }
         }
         refreshAll();
-        for (const v of state.vehicles) {
-          const payload = {
-            plate_number: v.plate, make_model: v.model, department: v.dept,
-            assigned_driver: v.driver, current_odometer: Number(v.odo),
-            next_service_due: Number(v.nextService), rego_insurance_expiry: v.expiry || null, status: v.status
-          };
-          if (v.db_id) { await db.from('vehicles').update(payload).eq('id', v.db_id); }
-          else { const { data } = await db.from('vehicles').insert(payload).select().single(); if (data) v.db_id = data.id; }
-        }
-        for (const t of state.trips) {
-          const veh = state.vehicles.find(v => v.plate === t.plate);
-          const payload = {
-            trip_code: t.id, vehicle_id: veh ? veh.db_id : null, plate: t.plate,
-            driver_name: t.driver, department: t.dept, destination_purpose: t.dest,
-            trip_date: t.date, start_time: t.startTime || null, end_time: t.endTime || null,
-            start_km: Number(t.startKm), end_km: t.endKm !== null ? Number(t.endKm) : null,
-            daily_check: t.dailyCheck || [], status: t.status
-          };
-          if (t.db_id) { await db.from('trips').update(payload).eq('id', t.db_id); }
-          else { const { data } = await db.from('trips').insert(payload).select().single(); if (data) t.db_id = data.id; }
-        }
-        for (const f of state.fuel) {
-          const veh = state.vehicles.find(v => v.plate === f.plate);
-          const payload = {
-            fuel_code: f.id, vehicle_id: veh ? veh.db_id : null, plate: f.plate,
-            department: f.dept, refill_date: f.date, liters: Number(f.liters),
-            cost_pgk: Number(f.cost), odometer_km: Number(f.odo), station_voucher: f.station || ''
-          };
-          if (f.db_id) { await db.from('fuel_logs').update(payload).eq('id', f.db_id); }
-          else { const { data } = await db.from('fuel_logs').insert(payload).select().single(); if (data) f.db_id = data.id; }
+        try {
+          for (const v of state.vehicles) {
+            const payload = {
+              plate_number: v.plate, make_model: v.model, department: v.dept,
+              assigned_driver: v.driver, current_odometer: Number(v.odo),
+              next_service_due: Number(v.nextService), rego_insurance_expiry: v.expiry || null, status: v.status
+            };
+            if (v.db_id) {
+              const { error } = await db.from('vehicles').update(payload).eq('id', v.db_id);
+              if (error) throw error;
+            } else {
+              const { data, error } = await db.from('vehicles').insert(payload).select().single();
+              if (error) throw error;
+              if (data) v.db_id = data.id;
+            }
+          }
+          for (const f of state.fuel) {
+            const veh = state.vehicles.find(v => v.plate === f.plate);
+            const payload = {
+              fuel_code: f.id, vehicle_id: veh ? veh.db_id : null, plate: f.plate,
+              department: f.dept, refill_date: f.date, liters: Number(f.liters),
+              cost_pgk: Number(f.cost), odometer_km: Number(f.odo), station_voucher: f.station || ''
+            };
+            if (f.db_id) {
+              const { error } = await db.from('fuel_logs').update(payload).eq('id', f.db_id);
+              if (error) throw error;
+            } else {
+              const { data, error } = await db.from('fuel_logs').insert(payload).select().single();
+              if (error) throw error;
+              if (data) f.db_id = data.id;
+            }
+          }
+          for (const t of state.trips) {
+            const veh = state.vehicles.find(v => v.plate === t.plate);
+            const payload = {
+              trip_code: t.id, vehicle_id: veh ? veh.db_id : null, plate: t.plate,
+              driver_name: t.driver, department: t.dept, destination_purpose: t.dest,
+              trip_date: t.date, start_time: t.startTime || null, end_time: t.endTime || null,
+              start_km: Number(t.startKm), end_km: t.endKm !== null ? Number(t.endKm) : null,
+              daily_check: t.dailyCheck || [], status: t.status
+            };
+            if (t.db_id) {
+              const { error } = await db.from('trips').update(payload).eq('id', t.db_id);
+              if (error) throw error;
+            } else {
+              const { data, error } = await db.from('trips').insert(payload).select().single();
+              if (error) throw error;
+              if (data) t.db_id = data.id;
+            }
+          }
+          return true;
+        } catch (error) {
+          alert('Cloud save error: ' + error.message);
+          return false;
         }
       }
 
@@ -2616,18 +2651,71 @@
                 '<button type="button" class="btn btn-danger btn-sm" data-action="delete-driver-account" data-staff-id="' + escapeHTML(entry[0]) + '">Remove</button></td></tr>';
             }).join('')
           : '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No driver logins configured.</td></tr>';
-        document.getElementById('driverAlertsList').innerHTML = driverAlerts.length
+        document.getElementById('driverAlertsList').innerHTML = driverAlertsLoadError
+          ? '<p style="color:var(--danger); font-size:13px;">' + escapeHTML(driverAlertsLoadError) + '</p>'
+          : driverAlerts.length
           ? driverAlerts.slice().reverse().map(function (alertItem) {
               return '<div style="padding:12px; background:var(--warning-bg); border-radius:8px; margin-bottom:10px; font-size:13px;"><strong>' + escapeHTML(alertItem.title) + '</strong><div style="margin-top:4px;">' + escapeHTML(alertItem.message) + '</div><small style="display:block; margin-top:6px; color:var(--text-muted);">' + escapeHTML(alertItem.time) + '</small></div>';
             }).join('')
           : '<p style="color:var(--text-muted); font-size:13px;">No new driver submissions.</p>';
       }
 
-      function addDriverAlert(title, message) {
-        driverAlerts.push({ title: title, message: message, time: new Date().toLocaleString() });
-        localStorage.setItem(ALERTS_STORAGE_KEY, JSON.stringify(driverAlerts));
+      async function loadDriverAlertsFromCloud() {
+        if (typeof db === 'undefined' || currentUserRole !== 'manager') return { success: true };
+        const { data, error } = await db.from('driver_alerts')
+          .select('id, title, message, driver_name, created_at')
+          .order('created_at', { ascending: true });
+        if (error) {
+          driverAlerts = [];
+          driverAlertsLoadError = 'Could not load driver alerts: ' + error.message;
+          renderDriverAccountsAndAlerts();
+          return { success: false, error: error };
+        }
+        driverAlerts = (data || []).map(function (alertItem) {
+          return {
+            db_id: alertItem.id,
+            title: alertItem.title,
+            message: alertItem.message,
+            driver: alertItem.driver_name,
+            time: new Date(alertItem.created_at).toLocaleString()
+          };
+        });
+        driverAlertsLoadError = '';
+        renderDriverAccountsAndAlerts();
+        return { success: true };
+      }
+
+      async function addDriverAlert(title, message) {
+        if (typeof db === 'undefined') {
+          const alertItem = { title: title, message: message, time: new Date().toLocaleString() };
+          driverAlerts.push(alertItem);
+          localStorage.setItem(ALERTS_STORAGE_KEY, JSON.stringify(driverAlerts));
+        } else {
+          const { error } = await db.from('driver_alerts')
+            .insert({ title: title, message: message, driver_name: currentDriverName });
+          if (error) throw new Error('Could not send manager notification: ' + error.message);
+          driverAlerts.push({ title: title, message: message, driver: currentDriverName, time: new Date().toLocaleString() });
+        }
+        driverAlertsLoadError = '';
         renderDriverAccountsAndAlerts();
       }
+
+      async function clearDriverAlerts() {
+        if (currentUserRole !== 'manager') return;
+        if (typeof db !== 'undefined') {
+          const { error } = await db.from('driver_alerts').delete().not('id', 'is', null);
+          if (error) {
+            alert('Could not clear driver alerts: ' + error.message);
+            return;
+          }
+        } else {
+          localStorage.removeItem(ALERTS_STORAGE_KEY);
+        }
+        driverAlerts = [];
+        driverAlertsLoadError = '';
+        renderDriverAccountsAndAlerts();
+      }
+      window.clearDriverAlerts = clearDriverAlerts;
 
       function refreshAll() {
         renderDashboard();
@@ -2810,7 +2898,7 @@
         if (vehicle) document.getElementById('driverFuelOdo').value = vehicle.odo;
       });
 
-      document.getElementById('driverFuelForm').addEventListener('submit', function (ev) {
+      document.getElementById('driverFuelForm').addEventListener('submit', async function (ev) {
         ev.preventDefault();
         const plate = document.getElementById('driverFuelPlate').value;
         const vehicle = state.vehicles.find(function (v) { return v.plate === plate && v.status === 'Available'; });
@@ -2830,14 +2918,23 @@
           station: document.getElementById('driverFuelStation').value.trim()
         });
         if (odo > vehicle.odo) vehicle.odo = odo;
+        const saved = await saveState();
+        if (!saved) {
+          await syncFromSupabase();
+          return;
+        }
         this.reset();
         document.getElementById('driverFuelDate').value = todayStr;
-        saveState();
-        addDriverAlert('Driver fuel submission', currentDriverName + ' submitted a fuel refill for ' + vehicle.plate + '.');
+        try {
+          await addDriverAlert('Driver fuel submission', currentDriverName + ' submitted a fuel refill for ' + vehicle.plate + '.');
+        } catch (error) {
+          alert('Fuel refill was saved, but the manager notification failed: ' + error.message);
+          return;
+        }
         alert('Fuel refill details submitted to the fleet manager.');
       });
 
-      document.getElementById('driverTripForm').addEventListener('submit', function (ev) {
+      document.getElementById('driverTripForm').addEventListener('submit', async function (ev) {
         ev.preventDefault();
         const plate = document.getElementById('driverPlate').value;
         const vehicle = state.vehicles.find(function (v) { return v.plate === plate && v.status === 'Available'; });
@@ -2864,6 +2961,7 @@
           alert('Complete all daily vehicle check items before submitting.');
           return;
         }
+        const destination = document.getElementById('driverDestination').value.trim();
         state.trips.push({
           id: 'TRP-' + String(state.trips.length + 1).padStart(3, '0'),
           date: document.getElementById('driverTripDate').value,
@@ -2872,17 +2970,26 @@
           plate: vehicle.plate,
           driver: currentDriverName,
           dept: vehicle.dept,
-          dest: document.getElementById('driverDestination').value.trim(),
+          dest: destination,
           startKm: startKm,
           endKm: endKm,
           dailyCheck: dailyCheck,
           status: 'Completed'
         });
         vehicle.odo = endKm;
+        const saved = await saveState();
+        if (!saved) {
+          await syncFromSupabase();
+          return;
+        }
         document.getElementById('driverDestination').value = '';
         document.querySelectorAll('input[name="dailyCheck"]').forEach(function (input) { input.checked = false; });
-        saveState();
-        addDriverAlert('Completed trip submitted', currentDriverName + ' submitted trip details for ' + vehicle.plate + ' to ' + document.getElementById('driverDestination').value.trim() + '.');
+        try {
+          await addDriverAlert('Completed trip submitted', currentDriverName + ' submitted trip details for ' + vehicle.plate + ' to ' + destination + '.');
+        } catch (error) {
+          alert('Trip details were saved, but the manager notification failed: ' + error.message);
+          return;
+        }
         alert('Completed trip details submitted to the fleet manager.');
       });
       document.getElementById('managerAccountForm').addEventListener('submit', async function (ev) {
@@ -3501,39 +3608,6 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
   }
   updatePortMoresbyClock();
   setInterval(updatePortMoresbyClock, 1000);
-    async function clearDriverAlerts() {
-      // 1. Empty the driverAlerts array in memory
-      if (typeof driverAlerts !== 'undefined' && Array.isArray(driverAlerts)) {
-        driverAlerts.length = 0;
-      }
-
-      // 2. Re-render the alerts box using your app's own function
-      if (typeof renderDriverAccountsAndAlerts === 'function') {
-        renderDriverAccountsAndAlerts();
-      } else {
-        document.querySelectorAll('#driverAlertsList').forEach(el => {
-          el.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">No new driver submissions.</p>';
-        });
-      }
-
-      // 3. Save to localStorage & Supabase using your app's save helper if available
-      if (typeof saveDriverAlerts === 'function') await saveDriverAlerts();
-      if (typeof saveState === 'function') await saveState();
-
-      Object.keys(localStorage).forEach(key => {
-        if (key.toLowerCase().includes('alert')) {
-          localStorage.removeItem(key);
-        }
-      });
-
-      // 4. Delete from Supabase via 'db'
-      if (typeof db !== 'undefined' && db.from) {
-        try {
-          await db.from('driver_alerts').delete().neq('id', '');
-          await db.from('driver_alerts').delete().neq('id', 0);
-        } catch (e) {}
-      }
-    }
 </script>
 </body>
 </html>
