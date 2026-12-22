@@ -2042,9 +2042,8 @@
             }
           }
           for (const t of state.trips) {
-            const veh = state.vehicles.find(v => v.plate === t.plate);
             const payload = {
-              trip_code: t.id, vehicle_id: veh ? veh.db_id : null, plate: t.plate,
+              trip_code: t.id, plate: t.plate,
               driver_name: t.driver, department: t.dept, destination_purpose: t.dest,
               trip_date: t.date, start_time: t.startTime || null, end_time: t.endTime || null,
               start_km: Number(t.startKm), end_km: t.endKm !== null ? Number(t.endKm) : null,
