@@ -3253,20 +3253,32 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
             if (endKm > veh.odo) veh.odo = endKm;
           }
           saveState();
-        } else if (action === 'delete-trip' && currentUserRole === 'manager') {
-          const tripId = btn.getAttribute('data-id');
-          const tripIndex = state.trips.findIndex(function (trip) { return trip.id === tripId; });
-          if (tripIndex < 0 || !confirm('Delete trip ' + tripId + '? This cannot be undone.')) return;
-          const deletedTrip = state.trips[tripIndex];
-          state.trips.splice(tripIndex, 1);
-          if (deletedTrip.status === 'Active') {
-            const vehicle = state.vehicles.find(function (item) { return item.plate === deletedTrip.plate; });
-            const anotherActiveTrip = state.trips.some(function (trip) {
-              return trip.plate === deletedTrip.plate && trip.status === 'Active';
-            });
-            if (vehicle && !anotherActiveTrip && vehicle.status === 'In Use') vehicle.status = 'Available';
-          }
-          saveState();
+          } else if (action === 'delete-trip' && currentUserRole === 'manager') {
+      const tripId = btn.getAttribute('data-id');
+      const tripIndex = state.trips.findIndex(function (trip) { return trip.id === tripId; });
+      if (tripIndex < 0 || !confirm('Delete trip ' + tripId + '? This cannot be undone.')) return;
+      const deletedTrip = state.trips[tripIndex];
+
+      // Permanently delete from Supabase
+      if (typeof db !== 'undefined' && db) {
+        const query = deletedTrip.db_id
+          ? db.from('trips').delete().eq('id', deletedTrip.db_id)
+          : db.from('trips').delete().eq('trip_code', tripId);
+        query.then(function (res) {
+          if (res.error) alert('Cloud delete error: ' + res.error.message);
+        });
+      }
+
+      state.trips.splice(tripIndex, 1);
+      if (deletedTrip.status === 'Active') {
+        const vehicle = state.vehicles.find(function (item) { return item.plate === deletedTrip.plate; });
+        const anotherActiveTrip = state.trips.some(function (trip) {
+          return trip.plate === deletedTrip.plate && trip.status === 'Active';
+        });
+        if (vehicle && !anotherActiveTrip && vehicle.status === 'In Use') vehicle.status = 'Available';
+      }
+      saveState();
+
         } else if (action === 'delete-fuel' && currentUserRole === 'manager') {
           const fuelId = btn.getAttribute('data-id');
           const fuelIndex = state.fuel.findIndex(function (entry) { return entry.id === fuelId; });
