@@ -3279,13 +3279,26 @@ document.getElementById('driverAccountForm').addEventListener('submit', async fu
       }
       saveState();
 
-        } else if (action === 'delete-fuel' && currentUserRole === 'manager') {
-          const fuelId = btn.getAttribute('data-id');
-          const fuelIndex = state.fuel.findIndex(function (entry) { return entry.id === fuelId; });
-          if (fuelIndex >= 0 && confirm('Delete fuel entry ' + fuelId + '? This cannot be undone.')) {
-            state.fuel.splice(fuelIndex, 1);
-            saveState();
-          }
+    } else if (action === 'delete-fuel' && currentUserRole === 'manager') {
+      const fuelId = btn.getAttribute('data-id');
+      const fuelIndex = state.fuel.findIndex(function (entry) { return entry.id === fuelId; });
+      if (fuelIndex >= 0 && confirm('Delete fuel entry ' + fuelId + '? This cannot be undone.')) {
+        const deletedFuel = state.fuel[fuelIndex];
+
+        // Permanently delete from Supabase
+        if (typeof db !== 'undefined' && db) {
+          const query = deletedFuel.db_id
+            ? db.from('fuel_logs').delete().eq('id', deletedFuel.db_id)
+            : db.from('fuel_logs').delete().eq('fuel_code', fuelId);
+          query.then(function (res) {
+            if (res.error) alert('Cloud delete error: ' + res.error.message);
+          });
+        }
+
+        state.fuel.splice(fuelIndex, 1);
+        saveState();
+      }
+
         } else if (action === 'delete-gps-device') {
           const idx = Number(btn.getAttribute('data-idx'));
           if (gpsDevices[idx] && confirm('Remove the GPS device registered for ' + gpsDevices[idx].plate + '?')) {
